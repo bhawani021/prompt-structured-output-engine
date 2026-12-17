@@ -12,15 +12,34 @@ import (
 func main() {
 	app.Run()
 
-	if len(os.Args) > 1 && os.Args[1] == "--llm" {
-		client := llm.NewOllamaClient(
-			"http://localhost:11434",
-			"llama3.2:3b",
-		)
+	if len(os.Args) < 2 {
+		return
+	}
 
-		err := app.RunLLM(context.Background(), client)
-		if err != nil {
-			log.Fatal(err)
-		}
+	client := llm.NewOllamaClient(
+		"http://localhost:11434",
+		"llama3.2:3b",
+	)
+
+	ctx := context.Background()
+
+	var err error
+
+	switch os.Args[1] {
+
+	case "--llm":
+
+		err = app.RunLLM(ctx, client)
+
+	case "--template":
+		err = app.RunPromptTemplate(ctx, client)
+
+	default:
+		log.Fatal("Unknow execution mode")
+
+	}
+
+	if err != nil {
+		log.Fatal(err)
 	}
 }

@@ -1,4 +1,3 @@
-
 # Prompt and Structured Output Engineering Platform
 
 A native Golang implementation of a prompt engineering
@@ -11,27 +10,28 @@ security guardrails and evaluation.
 
 ## Project Information
 
-| Property | Value |
-|---|---|
-| Project ID | P017 |
-| Current milestone | V1.1 |
-| Application version | 1.1.0 |
-| Language | Golang |
-| IDE | VS Code |
-| Dependency management | Go Modules |
-| Testing | Native Go testing |
-| Environment | macOS ARM64 |
-| LLM runtime | Ollama |
-| Model | llama3.2:3b |
-| Repository | prompt-structured-output-engine |
+| Property              | Value                           |
+|-----------------------|---------------------------------|
+| Project ID            | P017                            |
+| Current milestone     | V1.2                            |
+| Application version   | 1.2.0                           |
+| Language              | Golang                          |
+| IDE                   | GoLand                          |
+| Dependency management | Go Modules                      |
+| Testing               | Native Go testing               |
+| Environment           | macOS ARM64                     |
+| LLM runtime           | Ollama                          |
+| Model                 | llama3.2:3b                     |
+| Repository            | prompt-structured-output-engine |
 
 ## Learning Objectives
 
 - Native Golang application development
 - LLM integration
 - HTTP and JSON communication
-- Prompt engineering
 - Generation parameter configuration
+- Prompt templates and variable injection
+- Prompt engineering strategies
 - Structured output and validation
 - Design patterns and architecture
 - LLM evaluation and benchmarking
@@ -57,15 +57,29 @@ Status: Completed and locally verified.
 - Ollama HTTP client
 - Request and response structs
 - JSON serialization and deserialization
-- Temperature configuration
-- Top-K configuration
-- Top-P configuration
+- Temperature, Top-K and Top-P configuration
 - Maximum generated token configuration
 - HTTP timeout
 - Context cancellation
 - Error handling
 - Mock HTTP server testing
-- Command-line LLM demonstration
+- Static prompt demonstration
+
+Status: Completed and locally verified.
+
+### V1.2 — Prompt Templates and Variable Injection
+
+- Native Go text/template integration
+- Reusable prompt template engine
+- Dynamic variable substitution
+- Multiline prompt templates
+- Missing-key validation
+- Template parsing error handling
+- In-memory output buffering
+- Banking complaint prompt template
+- Dynamic prompt demonstration
+- Fake LLM client testing
+- Command-line execution mode selection
 
 Status: Implementation provided; verification pending.
 
@@ -75,45 +89,70 @@ Status: Implementation provided; verification pending.
 flowchart TD
     A["Step 1: User / Terminal"]
     B["Step 2: Golang Application"]
-    C["Step 3: LLM Client Interface"]
-    D["Step 4: Ollama Client"]
-    E["Step 5: JSON Request + Generation Options"]
-    F["Step 6: Native HTTP Client"]
-    G["Step 7: Ollama REST API"]
-    H["Step 8: llama3.2:3b"]
-    I["Step 9: JSON Response"]
-    J["Step 10: Response Decoding"]
-    K["Step 11: Console Output"]
-
-    A --> B --> C --> D --> E --> F --> G --> H
-    H --> I --> J --> K
-
-    classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C,D,E,F,G,H,J tech
+    C["Step 3.1: Prompt Template"]
+    D["Step 3.2: Input Variables"]
+    E["Step 4: Prompt Template Engine"]
+    F["Step 5: Generated Prompt"]
+    G["Step 6: LLM Client Interface"]
+    H["Step 7: Ollama Client"]
+    I["Step 8: Ollama REST API"]
+    J["Step 9: llama3.2:3b"]
+    K["Step 10: Generated Response"]
+    L["Step 11: Console Output"]
+    A --> B
+    B --> C & D
+    C & D --> E
+    E --> F --> G --> H --> I --> J --> K --> L
+    classDef tech fill: #fff3e0, stroke: #f57c00, color: #9a3412
+    class B, E, G, H, I, J tech
 ```
 
 ## Low-Level Design
 
-| Component | Responsibility |
-|---|---|
-| main | Application startup and dependency creation |
-| internal/app | Application logic |
-| Client | LLM provider abstraction |
-| GenerationOptions | Generation parameter configuration |
-| Request | Provider-independent generation input |
-| Response | Provider-independent generation output |
-| OllamaClient | Ollama API adapter |
-| ollamaRequest | Ollama request DTO |
-| ollamaResponse | Ollama response DTO |
-| http.Client | HTTP communication |
+| Component         | Responsibility                       |
+|-------------------|--------------------------------------|
+| main              | Startup and execution mode selection |
+| internal/app      | Application orchestration            |
+| TemplateEngine    | Parse and render templates           |
+| ComplaintTemplate | Reusable complaint instructions      |
+| Client            | LLM provider abstraction             |
+| GenerationOptions | Generation configuration             |
+| Request           | LLM generation input                 |
+| Response          | LLM generation output                |
+| OllamaClient      | Ollama API adapter                   |
+| ollamaRequest     | Ollama request DTO                   |
+| ollamaResponse    | Ollama response DTO                  |
+| http.Client       | HTTP communication                   |
+| text/template     | Native template processing           |
+| bytes.Buffer      | Collect rendered prompt text         |
 
 ## UML Class Diagram
 
-Go interfaces, structs and packages are represented
+Go structs, interfaces and packages are represented
 using UML stereotypes.
 
 ```mermaid
 classDiagram
+    class TemplateEngine {
+        <<struct>>
+        +Render(templateText, variables) string, error
+    }
+
+    class PromptPackage {
+        <<package>>
+        +ComplaintTemplate string
+        +NewTemplateEngine() *TemplateEngine
+    }
+
+    class App {
+        <<package>>
+        +Name() string
+        +Version() string
+        +Run()
+        +RunLLM(ctx, client) error
+        +RunPromptTemplate(ctx, client) error
+    }
+
     class Client {
         <<interface>>
         +Generate(ctx, request) Response, error
@@ -159,29 +198,24 @@ classDiagram
         +string Response
     }
 
-    class App {
-        <<package>>
-        +Name() string
-        +Version() string
-        +Run()
-        +RunLLM(ctx, client) error
-    }
-
     class Main {
         <<package>>
         +main()
     }
 
+    PromptPackage ..> TemplateEngine
+    App ..> PromptPackage
+    App ..> TemplateEngine
+    App ..> Client
     Client <|.. OllamaClient
-    Request *-- GenerationOptions
-    ollamaRequest *-- GenerationOptions
     Client ..> Request
     Client ..> Response
+    Request *-- GenerationOptions
+    ollamaRequest *-- GenerationOptions
     OllamaClient ..> ollamaRequest
     OllamaClient ..> ollamaResponse
-    App ..> Client
-    Main ..> OllamaClient
     Main ..> App
+    Main ..> OllamaClient
 ```
 
 ## UML Sequence Diagram
@@ -191,34 +225,82 @@ sequenceDiagram
     actor User
     participant Main
     participant App
+    participant Engine as TemplateEngine
+    participant Template as text/template
+    participant Buffer as bytes.Buffer
     participant Client as OllamaClient
-    participant HTTP as Go HTTP Client
     participant Ollama
-    participant Model as llama3.2:3b
+    User ->> Main: Step 1: go run . --template
+    Main ->> Client: Step 2: Create client
+    Main ->> App: Step 3: RunPromptTemplate
+    App ->> Engine: Step 4: Render
+    Engine ->> Template: Step 5: Parse
 
-    User->>Main: Step 1: go run . --llm
-    Main->>Client: Step 2: Create client
-    Main->>App: Step 3: RunLLM(ctx, client)
-    App->>App: Step 4: Prepare request
-    App->>Client: Step 5: Generate
-    Client->>Client: Step 6: Serialize JSON
-    Client->>HTTP: Step 7: POST /api/generate
-    HTTP->>Ollama: Step 8: Send request
-
-    alt Step 9A: Successful request
-        Ollama->>Model: Step 9A.1: Inference
-        Model-->>Ollama: Step 9A.2: Generated text
-        Ollama-->>HTTP: Step 9A.3: HTTP 200 + JSON
-        HTTP-->>Client: Step 9A.4: Response
-        Client->>Client: Step 9A.5: Decode JSON
-        Client-->>App: Step 10A: Response
-        App-->>User: Step 11A: Display text
-    else Step 9B: Request failure
-        HTTP-->>Client: Step 9B.1: Error or non-200 response
-        Client-->>App: Step 10B: Return error
-        App-->>Main: Step 11B: Propagate error
-        Main-->>User: Step 12B: Display error
+    alt Step 6A: Valid template
+        Template -->> Engine: Step 6A.1: Parsed template
+        Engine ->> Template: Step 7: Execute
+        alt Step 8A: Valid variables
+            Template ->> Buffer: Step 8A.1: Write output
+            Template -->> Engine: Step 8A.2: Success
+            Engine ->> Buffer: Step 9: String()
+            Buffer -->> Engine: Step 10: Prompt text
+            Engine -->> App: Step 11: Generated prompt
+            App ->> Client: Step 12: Generate
+            Client ->> Ollama: Step 13: HTTP request
+            Ollama -->> Client: Step 14: JSON response
+            Client -->> App: Step 15: Response
+            App -->> User: Step 16: Display output
+        else Step 8B: Missing variable
+            Template -->> Engine: Step 8B.1: Error
+            Engine -->> App: Step 8B.2: Return error
+            App -->> Main: Step 8B.3: Propagate error
+            Main -->> User: Step 8B.4: Display error
+        end
+    else Step 6B: Invalid template
+        Template -->> Engine: Step 6B.1: Parsing error
+        Engine -->> App: Step 6B.2: Return error
+        App -->> Main: Step 6B.3: Propagate error
+        Main -->> User: Step 6B.4: Display error
     end
+```
+
+## Template Processing Flow
+
+```mermaid
+flowchart TD
+    A["Step 1: Template Text"]
+    B["Step 2: Parse Template"]
+    C{"Step 3: Valid Syntax?"}
+    D["Step 4A: Execute with Variables"]
+    E["Step 4B: Return Parsing Error"]
+    F{"Step 5: Execution Successful?"}
+    G["Step 6A: Convert Buffer to String"]
+    H["Step 6B: Return Execution Error"]
+    I["Step 7: Return Generated Prompt"]
+    A --> B --> C
+    C -->|Yes| D --> F
+    C -->|No| E
+    F -->|Yes| G --> I
+    F -->|No| H
+    classDef tech fill: #fff3e0, stroke: #f57c00, color: #9a3412
+    class B, D, G tech
+```
+
+## LLM Request Processing
+
+```mermaid
+flowchart TD
+    A["Step 1: Generated Prompt"]
+    B["Step 2: Request Struct"]
+    C["Step 3: Ollama Request DTO"]
+    D["Step 4: JSON Serialization"]
+    E["Step 5: HTTP Request"]
+    F["Step 6: Ollama Inference"]
+    G["Step 7: JSON Deserialization"]
+    H["Step 8: Response Struct"]
+    A --> B --> C --> D --> E --> F --> G --> H
+    classDef tech fill: #fff3e0, stroke: #f57c00, color: #9a3412
+    class B, C, D, E, F, G, H tech
 ```
 
 ## Project Structure
@@ -233,18 +315,24 @@ prompt-structured-output-engine/
     ├── app/
     │   ├── app.go
     │   └── app_test.go
-    └── llm/
-        ├── client.go
-        ├── ollama.go
-        └── ollama_test.go
+    ├── llm/
+    │   ├── client.go
+    │   ├── ollama.go
+    │   └── ollama_test.go
+    └── prompt/
+        ├── template_engine.go
+        ├── complaint_template.go
+        └── template_engine_test.go
 ```
+
+The llm filenames may differ if renamed locally.
+Go package behavior is unchanged by these filenames.
 
 ## Prerequisites
 
 - Golang
 - Git
-- VS Code
-- Official Go extension
+- GoLand
 - Ollama
 - llama3.2:3b
 
@@ -256,35 +344,27 @@ Install Go on macOS:
 brew install go
 ```
 
-Alternatively, download the macOS ARM64 installer:
+Alternatively:
 
 https://go.dev/dl/
 
-Verify installation:
+Verify the Go environment:
 
 ```bash
 go version
 go env GOROOT GOPATH GOOS GOARCH
 ```
 
-Install VS Code:
+Install GoLand:
 
-```bash
-brew install --cask visual-studio-code
-```
+https://www.jetbrains.com/go/
 
-Install the official Go extension:
-
-```bash
-code --install-extension golang.go
-```
-
-Install Go development tools using the VS Code
-Go: Install/Update Tools command.
+Open the project directory in GoLand and configure
+the installed Go SDK under the Go settings.
 
 ## Project Initialization
 
-For a new project only:
+For a new repository only:
 
 ```bash
 mkdir -p ~/workspace/ai-engineering/golang/prompt-structured-output-engine
@@ -293,7 +373,7 @@ cd ~/workspace/ai-engineering/golang/prompt-structured-output-engine
 
 go mod init github.com/bhawani021/prompt-structured-output-engine
 
-mkdir -p internal/app internal/llm
+mkdir -p internal/app internal/llm internal/prompt
 
 git init
 ```
@@ -306,7 +386,7 @@ Download Ollama if required:
 
 https://ollama.com/download
 
-Verify Ollama:
+Verify installation:
 
 ```bash
 ollama --version
@@ -319,7 +399,7 @@ Download the model if required:
 ollama pull llama3.2:3b
 ```
 
-Start Ollama if it is not already running:
+Start Ollama if not already running:
 
 ```bash
 ollama serve
@@ -344,7 +424,7 @@ Example request:
 ```json
 {
   "model": "llama3.2:3b",
-  "prompt": "What is a duplicate credit card transaction?",
+  "prompt": "Analyze a duplicate transaction complaint.",
   "stream": false,
   "options": {
     "temperature": 0.2,
@@ -357,34 +437,93 @@ Example request:
 
 ## Generation Parameters
 
-| Parameter | Value | Purpose |
-|---|---|---|
-| Temperature | 0.2 | Control randomness |
-| Top-K | 40 | Restrict candidate tokens |
-| Top-P | 0.9 | Cumulative probability threshold |
-| Num Predict | 150 | Maximum generated tokens |
-| Stream | false | Return complete response |
+| Parameter   | Project value | Purpose                           |
+|-------------|---------------|-----------------------------------|
+| Temperature | 0.2           | Control randomness                |
+| Top-K       | 40            | Limit candidate token count       |
+| Top-P       | 0.9           | Limit cumulative probability mass |
+| Num Predict | 150           | Maximum generated tokens          |
+| Stream      | false         | Return complete response          |
 
-Low temperature can reduce randomness but does not
-guarantee factual accuracy or deterministic output.
+Low temperature reduces randomness but does not
+guarantee correctness or deterministic output.
 
-## Request Processing
+## Prompt Templates
 
-```mermaid
-flowchart TD
-    A["Step 1: Request Struct"]
-    B["Step 2: Ollama Request DTO"]
-    C["Step 3: JSON Serialization"]
-    D["Step 4: HTTP Request"]
-    E["Step 5: Ollama Inference"]
-    F["Step 6: JSON Deserialization"]
-    G["Step 7: Response Struct"]
+Prompt templates separate reusable instructions from
+request-specific input variables.
 
-    A --> B --> C --> D --> E --> F --> G
+Example:
 
-    classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class A,B,C,D,E,F,G tech
+```text
+Analyze the following banking complaint.
+
+Customer: {{.CustomerName}}
+Complaint: {{.Complaint}}
+
+Provide a concise explanation of the complaint.
 ```
+
+Input variables:
+
+```go
+variables := map[string]string{
+"CustomerName": "John",
+"Complaint": "My credit card was charged twice for INR 5,000.",
+}
+```
+
+Generated prompt:
+
+```text
+Analyze the following banking complaint.
+
+Customer: John
+Complaint: My credit card was charged twice for INR 5,000.
+
+Provide a concise explanation of the complaint.
+```
+
+## Template Syntax
+
+| Syntax       | Purpose                       |
+|--------------|-------------------------------|
+| {{.Name}}    | Access a named input variable |
+| {{.}}        | Access current template data  |
+| {{if .Name}} | Conditional execution         |
+| {{end}}      | End a control block           |
+
+V1.2 demonstrates simple variable substitution.
+
+## Template Engine
+
+The native Go text/template package parses and
+executes reusable templates.
+
+```go
+tmpl, err := template.New("prompt").
+Option("missingkey=error").
+Parse(templateText)
+```
+
+The missingkey option detects missing map keys.
+
+Rendered output is collected in a bytes.Buffer.
+
+```go
+var buffer bytes.Buffer
+
+err = tmpl.Execute(&buffer, variables)
+```
+
+The generated text is returned using:
+
+```go
+buffer.String()
+```
+
+Templates are parsed for each rendering operation.
+Template caching is not implemented.
 
 ## Format and Dependencies
 
@@ -395,57 +534,99 @@ go mod tidy
 
 No external Go dependencies are required.
 
-## Run Application
+## Application Execution
+
+Display application metadata:
 
 ```bash
 go run .
 ```
 
-## Run LLM Demonstration
+Execute static prompt demonstration:
 
 ```bash
 go run . --llm
 ```
 
-Illustrative output:
+Execute dynamic prompt demonstration:
+
+```bash
+go run . --template
+```
+
+## GoLand Run Configuration
+
+Create a Go Build configuration for the root package.
+
+| Property          | Value                                                 |
+|-------------------|-------------------------------------------------------|
+| Name              | Prompt Template Demo                                  |
+| Run kind          | Package                                               |
+| Package path      | github.com/bhawani021/prompt-structured-output-engine |
+| Working directory | Project root                                          |
+| Program arguments | --template                                            |
+
+## Illustrative Output
 
 ```text
 Prompt and Structured Output Engineering Platform
-Version: 1.1.0
+Version: 1.2.0
 Go Version: go1.x.x
 Operating System: darwin
 Architecture: arm64
 Status: Initialized
 
-Prompt: What is a duplicate credit card transaction?
-Response: A duplicate credit card transaction occurs
-when the same purchase is charged more than once.
+Generated Prompt:
+Analyze the following banking complaint.
+
+Customer: John
+Complaint: My credit card was charged twice for INR 5,000.
+
+Provide a concise explanation of the complaint.
+
+LLM Response:
+The customer is reporting a possible duplicate
+credit card transaction of INR 5,000.
 ```
 
-The actual generated response may vary.
+The actual LLM response may vary.
 
 ## Unit Tests
+
+Execute template engine tests:
+
+```bash
+go test -v ./internal/prompt
+```
+
+Execute all tests:
 
 ```bash
 go test -v ./...
 ```
 
-| Test | Purpose |
-|---|---|
-| TestName | Verify application name |
-| TestVersion | Verify application version |
-| TestRun | Verify startup without panic |
-| TestGenerateSuccess | Verify HTTP request and response |
-| TestGenerateHTTPError | Verify non-200 response handling |
-| TestGenerateInvalidJSON | Verify JSON decoding failure |
-| TestGenerateCancelledContext | Verify request cancellation |
+| Test                         | Purpose                              |
+|------------------------------|--------------------------------------|
+| TestName                     | Application name                     |
+| TestVersion                  | Application version                  |
+| TestRun                      | Application startup                  |
+| TestGenerateSuccess          | HTTP request and response            |
+| TestGenerateHTTPError        | Non-200 response handling            |
+| TestGenerateInvalidJSON      | JSON decoding error                  |
+| TestGenerateCancelledContext | Context cancellation                 |
+| TestRenderSingleVariable     | Single variable substitution         |
+| TestRenderMultipleVariables  | Multiple variable substitution       |
+| TestRenderMissingVariable    | Missing variable detection           |
+| TestRenderInvalidTemplate    | Invalid template syntax              |
+| TestRenderStaticTemplate     | Template without variables           |
+| TestRenderComplaintTemplate  | Banking complaint rendering          |
+| TestRunPromptTemplate        | Application and template integration |
 
-Total expected tests: 7.
+Total expected tests: 14.
 
-The tests use httptest.Server and do not require a
-running Ollama instance.
+Unit tests do not require a running Ollama instance.
 
-## Unit Test Architecture
+## HTTP Mock Testing
 
 ```mermaid
 sequenceDiagram
@@ -465,6 +646,29 @@ sequenceDiagram
     Test->>Test: Step 9: Assert result
     Test->>Mock: Step 10: Close server
     Test-->>Developer: Step 11: Test summary
+```
+
+## Template Integration Testing
+
+```mermaid
+sequenceDiagram
+    actor Developer
+    participant Test
+    participant App
+    participant Engine as TemplateEngine
+    participant Fake as fakeLLMClient
+
+    Developer->>Test: Step 1: go test
+    Test->>Fake: Step 2: Create fake client
+    Test->>App: Step 3: RunPromptTemplate
+    App->>Engine: Step 4: Render
+    Engine-->>App: Step 5: Generated prompt
+    App->>Fake: Step 6: Generate
+    Fake->>Fake: Step 7: Capture request
+    Fake-->>App: Step 8: Simulated response
+    App-->>Test: Step 9: Return result
+    Test->>Fake: Step 10: Inspect request
+    Test-->>Developer: Step 11: Test result
 ```
 
 ## Test Coverage
@@ -491,6 +695,7 @@ go build -o bin/prompt-engine .
 ```bash
 ./bin/prompt-engine
 ./bin/prompt-engine --llm
+./bin/prompt-engine --template
 ```
 
 ## Business Use Case
@@ -520,8 +725,11 @@ Planned structured output:
 }
 ```
 
-V1.1 implements basic LLM communication only.
-Structured complaint analysis is not yet implemented.
+V1.2 implements dynamic prompt construction and
+plain-text LLM generation.
+
+Structured complaint classification and output
+validation are not yet implemented.
 
 The platform will not execute actual financial actions.
 
@@ -529,24 +737,29 @@ The platform will not execute actual financial actions.
 
 ### 1. Single Responsibility Principle (SRP)
 
-Introduced in V1.0 and extended in V1.1.
+Introduced in V1.0 and extended in V1.2.
 
-Each package has a focused responsibility.
+Each component has a focused responsibility.
 
-| Component | Responsibility |
-|---|---|
-| main | Application startup |
-| app | Application logic |
-| llm | LLM communication |
-| Test files | Verification |
+| Component  | Responsibility            |
+|------------|---------------------------|
+| main       | Application startup       |
+| app        | Application orchestration |
+| llm        | LLM communication         |
+| prompt     | Prompt construction       |
+| Test files | Verification              |
 
 Code example:
 
 ```go
-func main() {
-    app.Run()
-}
+generatedPrompt, err := engine.Render(
+    prompt.ComplaintTemplate,
+    variables,
+)
 ```
+
+The template engine constructs the prompt without
+performing LLM inference.
 
 ```mermaid
 flowchart TD
@@ -554,12 +767,11 @@ flowchart TD
     B["Step 2.1: Startup"]
     C["Step 2.2: Application Logic"]
     D["Step 2.3: LLM Integration"]
-    E["Step 2.4: Testing"]
-
-    A --> B & C & D & E
-
-    classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C,D,E tech
+    E["Step 2.4: Prompt Construction"]
+    F["Step 2.5: Testing"]
+    A --> B & C & D & E & F
+    classDef tech fill: #fff3e0, stroke: #f57c00, color: #9a3412
+    class B, C, D, E, F tech
 ```
 
 Benefits:
@@ -570,35 +782,36 @@ Benefits:
 
 ### 2. Separation of Concerns (SoC)
 
-Introduced in V1.0.
+Introduced in V1.0 and extended in V1.2.
 
-Application startup, business logic, provider integration,
-testing and module configuration are separated.
+Prompt instructions are separated from the
+template processing implementation.
+
+Code example:
 
 ```go
-import "testing"
+const ComplaintTemplate = `Customer: {{.CustomerName}}
+Complaint: {{.Complaint}}`
 ```
 
-The testing dependency is isolated in test files.
+This is an abbreviated example of the actual template.
 
 ```mermaid
 flowchart TD
-    A["Step 1: Go Project"]
-    B["Step 2.1: main.go"]
-    C["Step 2.2: internal/app"]
-    D["Step 2.3: internal/llm"]
-    E["Step 2.4: Test Files"]
-    F["Step 2.5: go.mod"]
+    A["Step 1: Prompt Package"]
+    B["Step 2.1: template_engine.go"]
+    C["Step 2.2: complaint_template.go"]
+    D["Step 2.3: template_engine_test.go"]
 
-    A --> B & C & D & E & F
+    A --> B & C & D
 
     classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C,D,E,F tech
+    class B,C,D tech
 ```
 
 Benefits:
 
-- Independent development
+- Independent prompt maintenance
 - Organized implementation
 - Reduced coupling
 
@@ -609,7 +822,7 @@ Introduced in V1.0.
 Internal packages restrict imports from outside the
 permitted parent directory tree.
 
-Unexported fields and structs hide provider details.
+Unexported fields hide provider-specific details.
 
 ```go
 type OllamaClient struct {
@@ -621,7 +834,7 @@ type OllamaClient struct {
 
 ```mermaid
 flowchart TD
-    A["Step 1: External Package"]
+    A["Step 1: Calling Package"]
     B["Step 2: Exported Client API"]
     C["Step 3: Private Implementation"]
 
@@ -641,21 +854,22 @@ Benefits:
 
 Introduced in V1.0.
 
-Use native Go libraries and implement only the current
-milestone requirements.
+Native Go libraries are used instead of external
+prompt engineering frameworks.
 
 ```go
-func Version() string {
-    return "1.1.0"
-}
+import (
+    "bytes"
+    "text/template"
+)
 ```
 
 ```mermaid
 flowchart TD
-    A["Step 1: Requirement"]
-    B{"Step 2: Required Now?"}
-    C["Step 3A: Implement"]
-    D["Step 3B: Defer"]
+    A["Step 1: Prompt Rendering Requirement"]
+    B{"Step 2: Native Library Available?"}
+    C["Step 3A: Use Native Library"]
+    D["Step 3B: Evaluate Alternatives"]
 
     A --> B
     B -->|Yes| C
@@ -705,39 +919,45 @@ Benefits:
 
 ### 6. Dependency Injection
 
-Introduced in V1.1.
+Introduced in V1.1 and extended in V1.2.
 
-The LLM dependency is supplied through a function parameter.
+The LLM dependency is supplied through a function
+parameter instead of being constructed internally.
 
 ```go
-func RunLLM(ctx context.Context, client llm.Client) error
+func RunPromptTemplate(
+    ctx context.Context,
+    client llm.Client,
+) error
 ```
 
 ```mermaid
 flowchart TD
-    A["Step 1: main.go"]
-    B["Step 2: Create OllamaClient"]
-    C["Step 3: Inject Client"]
-    D["Step 4: Execute RunLLM"]
+    A["Step 1: Application Entry Point or Test"]
+    B["Step 2A: OllamaClient"]
+    C["Step 2B: fakeLLMClient"]
+    D["Step 3: Inject Client"]
+    E["Step 4: RunPromptTemplate"]
 
-    A --> B --> C --> D
+    A --> B & C
+    B & C --> D --> E
 
     classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C,D tech
+    class B,C,D,E tech
 ```
 
 Benefits:
 
-- External dependency configuration
-- Replaceable implementations
+- Replaceable dependencies
 - Improved testability
+- No real LLM required for unit tests
 
 ### 7. Dependency Inversion Principle (DIP)
 
 Introduced in V1.1.
 
-Application logic depends on the Client interface
-instead of the concrete OllamaClient.
+Application logic depends on the Client abstraction
+rather than the concrete OllamaClient.
 
 ```go
 response, err := client.Generate(ctx, request)
@@ -747,13 +967,15 @@ response, err := client.Generate(ctx, request)
 flowchart TD
     A["Step 1: Application"]
     B["Step 2: Client Abstraction"]
-    C["Step 3: Ollama Implementation"]
+    C["Step 3A: Ollama Implementation"]
+    D["Step 3B: Fake Test Implementation"]
 
     A -->|Depends on| B
     C -->|Implements| B
+    D -->|Implements| B
 
     classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class B,C tech
+    class B,C,D tech
 ```
 
 Benefits:
@@ -766,7 +988,7 @@ Benefits:
 
 Introduced in V1.1.
 
-Structs represent generation inputs, outputs and
+Structs transfer generation inputs, outputs and
 provider-specific API payloads.
 
 ```go
@@ -778,15 +1000,14 @@ type Request struct {
 
 ```mermaid
 flowchart LR
-    A["Step 1: Request DTO"]
-    B["Step 2: Ollama DTO"]
-    C["Step 3: JSON"]
-    D["Step 4: Ollama API"]
-
-    A --> B --> C --> D
-
-    classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
-    class A,B,C,D tech
+    A["Step 1: Generated Prompt"]
+    B["Step 2: Request DTO"]
+    C["Step 3: Ollama DTO"]
+    D["Step 4: JSON"]
+    E["Step 5: Ollama API"]
+    A --> B --> C --> D --> E
+    classDef tech fill: #fff3e0, stroke: #f57c00, color: #9a3412
+    class B, C, D, E tech
 ```
 
 Benefits:
@@ -802,61 +1023,202 @@ Introduced in V1.1.
 The Client interface establishes an extension point
 for additional LLM providers.
 
+The template engine can also render different
+templates without modifying its implementation.
+
 ```mermaid
 flowchart TD
     A["Step 1: Application"]
-    B["Step 2: Client Interface"]
-    C["Step 3A: OllamaClient - Implemented"]
-    D["Step 3B: Other Providers - Future"]
+    B["Step 2: TemplateEngine"]
+    C["Step 3A: Complaint Template - Implemented"]
+    D["Step 3B: Payment Template - Future"]
+    E["Step 3C: Other Templates - Future"]
 
     A --> B
-    B --> C & D
+    B --> C & D & E
 
     classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
     class B,C tech
     classDef planned stroke-dasharray:5 5
-    class D planned
+    class D,E planned
 ```
 
 Benefits:
 
-- Provider extensibility
-- Reduced changes to application logic
+- Template extensibility
+- Reduced changes to processing logic
 - Improved maintainability
 
-Additional providers are not implemented in V1.1.
+Additional providers and business templates are
+not implemented in V1.2.
+
+### 10. Pipeline Pattern
+
+Introduced in V1.2.
+
+Prompt construction and LLM generation are executed
+as sequential processing stages.
+
+```go
+generatedPrompt, err := engine.Render(
+    prompt.ComplaintTemplate,
+    variables,
+)
+```
+
+After successful rendering, the generated prompt
+is assigned to the LLM request.
+
+```go
+request := llm.Request{
+    Prompt: generatedPrompt,
+}
+```
+
+This is an abbreviated request example.
+
+```mermaid
+flowchart LR
+    A["Step 1: Input Variables"]
+    B["Step 2: Template Rendering"]
+    C["Step 3: LLM Request"]
+    D["Step 4: LLM Generation"]
+    E["Step 5: Response"]
+
+    A --> B --> C --> D --> E
+
+    classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
+    class B,C,D tech
+```
+
+Benefits:
+
+- Clear processing stages
+- Independent component testing
+- Foundation for future prompt chaining
+
+This is a simple sequential pipeline.
+A generalized pipeline framework is not implemented.
+
+### 11. Fail-Fast Principle
+
+Introduced in V1.2.
+
+Invalid template syntax and missing map keys are
+detected before invoking the LLM.
+
+```go
+tmpl, err := template.New("prompt").
+    Option("missingkey=error").
+    Parse(templateText)
+
+if err != nil {
+    return "", err
+}
+```
+
+```mermaid
+flowchart TD
+    A["Step 1: Render Template"]
+    B{"Step 2: Rendering Successful?"}
+    C["Step 3A: Invoke LLM"]
+    D["Step 3B: Return Error"]
+
+    A --> B
+    B -->|Yes| C
+    B -->|No| D
+
+    style C fill:#dcfce7,stroke:#16a34a,color:#166534
+    style D fill:#fee2e2,stroke:#dc2626,color:#991b1b
+```
+
+Benefits:
+
+- Early error detection
+- Avoid unnecessary LLM requests
+- Prevent partially rendered prompts from being sent
+
+Missing-key validation does not validate empty
+values or the semantic correctness of inputs.
+
+### 12. Don't Repeat Yourself (DRY)
+
+Introduced explicitly in V1.2.
+
+Reusable templates centralize prompt instructions.
+
+```go
+generatedPrompt, err := engine.Render(
+    prompt.ComplaintTemplate,
+    variables,
+)
+```
+
+```mermaid
+flowchart TD
+    A["Step 1: Reusable Complaint Template"]
+    B["Step 2.1: Customer A Variables"]
+    C["Step 2.2: Customer B Variables"]
+    D["Step 2.3: Customer C Variables"]
+    E["Step 3.1: Customer A Prompt"]
+    F["Step 3.2: Customer B Prompt"]
+    G["Step 3.3: Customer C Prompt"]
+
+    A --> B & C & D
+    B --> E
+    C --> F
+    D --> G
+
+    classDef tech fill:#fff3e0,stroke:#f57c00,color:#9a3412
+    class A,E,F,G tech
+```
+
+Benefits:
+
+- Reusable prompt instructions
+- Centralized maintenance
+- Reduced prompt duplication
 
 ## Design Pattern Differences
 
-| Pattern / Principle | Primary Focus |
-|---|---|
-| SRP | Focused responsibility |
-| SoC | Separation of concerns |
-| Encapsulation | Controlled access |
-| KISS | Reduced complexity |
-| Adapter | Interface translation |
-| DI | External dependency supply |
-| DIP | Depend on abstractions |
-| DTO | Structured data transfer |
-| OCP | Extension without unnecessary modification |
+| Pattern / Principle | Primary Focus                               |
+|---------------------|---------------------------------------------|
+| SRP                 | Focused responsibility                      |
+| SoC                 | Separation of concerns                      |
+| Encapsulation       | Controlled access                           |
+| KISS                | Reduced complexity                          |
+| Adapter             | Interface translation                       |
+| DI                  | External dependency supply                  |
+| DIP                 | Depend on abstractions                      |
+| DTO                 | Structured data transfer                    |
+| OCP                 | Extension without unnecessary modification  |
+| Pipeline            | Sequential processing stages                |
+| Fail-Fast           | Early error detection                       |
+| DRY                 | Avoid duplicated knowledge and instructions |
+
+Text templating is not the GoF Template Method
+design pattern.
+
+NewTemplateEngine is a constructor-style Go function,
+not a GoF Factory Method implementation.
 
 ## Project Roadmap
 
-| Version | Milestone | Status |
-|---|---|---|
-| V1.0 | Golang Installation and Project Foundation | Completed |
-| V1.1 | Ollama LLM Client and Generation Parameters | In progress |
-| V1.2 | Prompt Templates and Variable Injection | Pending |
-| V1.3 | Zero-Shot, One-Shot and Few-Shot Prompting | Pending |
-| V1.4 | Role, Instruction and Context Engineering | Pending |
-| V1.5 | Prompt Composition and Chaining | Pending |
-| V1.6 | Structured JSON Output Generation | Pending |
-| V1.7 | JSON Schema and Go Struct Validation | Pending |
-| V1.8 | Automatic Output Repair and Retry | Pending |
-| V1.9 | Prompt Registry and Version Management | Pending |
-| V1.10 | Prompt Security and Guardrails | Pending |
-| V1.11 | Prompt Evaluation and Benchmarking | Pending |
-| V2.0 | REST API and Integrated UI | Pending |
+| Version | Milestone                                   | Status      |
+|---------|---------------------------------------------|-------------|
+| V1.0    | Golang Installation and Project Foundation  | Completed   |
+| V1.1    | Ollama LLM Client and Generation Parameters | Completed   |
+| V1.2    | Prompt Templates and Variable Injection     | In progress |
+| V1.3    | Zero-Shot, One-Shot and Few-Shot Prompting  | Pending     |
+| V1.4    | Role, Instruction and Context Engineering   | Pending     |
+| V1.5    | Prompt Composition and Chaining             | Pending     |
+| V1.6    | Structured JSON Output Generation           | Pending     |
+| V1.7    | JSON Schema and Go Struct Validation        | Pending     |
+| V1.8    | Automatic Output Repair and Retry           | Pending     |
+| V1.9    | Prompt Registry and Version Management      | Pending     |
+| V1.10   | Prompt Security and Guardrails              | Pending     |
+| V1.11   | Prompt Evaluation and Benchmarking          | Pending     |
+| V2.0    | REST API and Integrated UI                  | Pending     |
 
 ## Current Limitations
 
@@ -868,14 +1230,19 @@ Additional providers are not implemented in V1.1.
 - No explicit empty-response validation.
 - No detailed provider error-body parsing.
 - No response token metrics.
-- No prompt templates.
+- Template variables are limited to string values.
+- Templates are parsed on every rendering operation.
+- No template caching.
+- No template file loading or registry.
+- No validation of empty variable values.
+- No prompt injection protection.
+- Templates are trusted application constants.
 - No structured LLM output validation.
-- No prompt registry or guardrails.
-- No evaluation framework.
+- No prompt chaining or evaluation framework.
 - No REST API or UI.
 - Application version is manually maintained.
 - Application smoke test does not validate console output.
-- Live model inference requires local verification.
+- V1.2 live model inference requires local verification.
 
 ## Disclaimer
 
