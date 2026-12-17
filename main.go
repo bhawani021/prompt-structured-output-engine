@@ -34,6 +34,11 @@ func main() {
 	case "--template":
 		err = app.RunPromptTemplate(ctx, client)
 
+	case "--stategies":
+		err = app.RunPromptStrategies(
+			ctx, client,
+		)
+
 	default:
 		log.Fatal("Unknow execution mode")
 
@@ -42,4 +47,5 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
 }
