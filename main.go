@@ -39,6 +39,12 @@ func main() {
 			ctx, client,
 		)
 
+	case "--engineering":
+		err := app.RunPromptEngineering(ctx, client)
+		if err != nil {
+			log.Fatal(err)
+		}
+
 	default:
 		log.Fatal("Unknow execution mode")
 
