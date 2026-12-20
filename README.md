@@ -2,27 +2,27 @@
 
 A native Golang implementation exploring prompt engineering,
 prompt templates, in-context learning, context engineering,
-structured LLM outputs, output validation and prompt evaluation
-using Ollama.
+prompt chaining, structured LLM outputs, output validation
+and prompt evaluation using Ollama.
 
 ## Business Problem
 
 Enterprise applications integrating Large Language Models
 require consistent, reusable and predictable prompts.
 
-Poorly designed prompts can produce inconsistent responses,
-incorrect classifications and unreliable downstream processing.
+Complex tasks executed through a single prompt may produce
+inconsistent outputs and make errors difficult to isolate.
 
-This project explores practical techniques for improving
-programmatic interactions with LLMs.
+This project explores practical techniques for constructing,
+composing and orchestrating LLM prompts.
 
 ## Project Information
 
 | Property              | Value              |
 |-----------------------|--------------------|
 | Project ID            | P017               |
-| Current milestone     | V1.4               |
-| Application version   | 1.4.0              |
+| Current milestone     | V1.5               |
+| Application version   | 1.5.0              |
 | Language              | Golang             |
 | IDE                   | GoLand             |
 | Dependency management | Go Modules         |
@@ -50,6 +50,12 @@ programmatic interactions with LLMs.
 - Context-based prompting
 - Combined prompting
 - Dynamic context injection
+- Prompt composition
+- Prompt chaining
+- Task decomposition
+- Intermediate LLM responses
+- Sequential LLM orchestration
+- Context propagation
 - Reusable prompt components
 - Provider-independent LLM integration
 - Software architecture and design principles
@@ -71,11 +77,13 @@ programmatic interactions with LLMs.
 
 ```mermaid
 flowchart TD
-    A["Step 1: User"] --> B["Step 2: CLI Application"]
+    A["Step 1: User"]
+    A --> B["Step 2: CLI Application"]
     B --> C["Direct LLM Generation"]
     B --> D["Prompt Templates"]
     B --> E["Shot-Based Prompting"]
     B --> F["Role, Instruction and Context Engineering"]
+    B --> G["Prompt Chain Orchestrator"]
     E --> E1["Zero-Shot"]
     E --> E2["One-Shot"]
     E --> E3["Few-Shot"]
@@ -83,24 +91,26 @@ flowchart TD
     F --> F2["Instruction-Based"]
     F --> F3["Context-Based"]
     F --> F4["Combined"]
-    D --> G["Step 3: Template Engine"]
-    E1 --> G
-    E2 --> G
-    E3 --> G
-    F1 --> G
-    F2 --> G
-    F3 --> G
-    F4 --> G
-    G --> H["Step 4: Rendered Prompt"]
-    C --> I["Step 5: LLM Client Interface"]
-    H --> I
-    I --> J["Step 6: OllamaClient"]
-    J --> K["Step 7: Go HTTP Client"]
-    K --> L["Step 8: Ollama - llama3.2:3b"]
-    L --> M["Step 9: Generated Response"]
-    M --> N["Step 10: Display Result"]
-    style G fill: #e3f2fd, stroke: #1976d2, color: #000
-    style L fill: #fff3e0, stroke: #f57c00, color: #000
+    D --> H["Step 3: Template Engine"]
+    E1 --> H
+    E2 --> H
+    E3 --> H
+    F1 --> H
+    F2 --> H
+    F3 --> H
+    F4 --> H
+    G --> H
+    H --> I["Step 4: Rendered Prompt"]
+    C --> J["Step 5: LLM Client Interface"]
+    I --> J
+    J --> K["Step 6: OllamaClient"]
+    K --> L["Step 7: Go HTTP Client"]
+    L --> M["Step 8: Ollama - llama3.2:3b"]
+    M --> N["Step 9: Generated Response"]
+    N --> O["Step 10: Display Result"]
+    N -->|" Intermediate result in chain mode "| G
+    style H fill: #e3f2fd, stroke: #1976d2, color: #000
+    style M fill: #fff3e0, stroke: #f57c00, color: #000
 ```
 
 ## V1.0 — Golang Project Foundation
@@ -166,6 +176,22 @@ Status: Completed and verified.
 - Sequential execution of four prompting modes
 - Independent unit tests
 
+Status: Completed and verified.
+
+## V1.5 — Prompt Composition and Chaining
+
+- Prompt composition
+- Sequential prompt chaining
+- Task decomposition
+- Explicit context propagation
+- Complaint summarization
+- Complaint classification
+- Department recommendation
+- Intermediate response management
+- Consolidated chain result
+- Fail-fast chain execution
+- Independent unit tests
+
 Status: Implementation provided; verification pending.
 
 ## LLM Generation Parameters
@@ -177,45 +203,46 @@ Status: Implementation provided; verification pending.
 | Top-P       |   0.9 | Restricts sampling using cumulative probability  |
 | Num Predict |   150 | Maximum generated tokens                         |
 
-All prompting strategies use identical model settings
-to support consistent experimentation.
+All prompting strategies and chain stages use
+identical generation parameters.
 
 ## Business Use Case
 
-Classify synthetic banking customer complaints.
+Analyze synthetic banking customer complaints through
+summarization, classification and department recommendation.
 
-| Category | Description                 |
-|----------|-----------------------------|
-| BILLING  | Incorrect charges and fees  |
-| FRAUD    | Unauthorized transactions   |
-| PAYMENTS | Payment and transfer issues |
-| SERVICE  | Customer service issues     |
+| Category | Description                 | Department          |
+|----------|-----------------------------|---------------------|
+| BILLING  | Incorrect charges and fees  | Billing Operations  |
+| FRAUD    | Unauthorized transactions   | Fraud Operations    |
+| PAYMENTS | Payment and transfer issues | Payments Operations |
+| SERVICE  | Customer service issues     | Customer Service    |
 
-The application demonstrates how different prompting
-techniques and additional contextual information can
-influence LLM classifications.
+Model responses are displayed for educational purposes.
 
-Model responses are displayed for learning and
-manual inspection.
+The application does not perform actual complaint routing,
+execute financial transactions or access customer accounts.
 
 Automated accuracy evaluation and output validation
 are not implemented in the current milestone.
 
 ## Prompt Engineering Techniques
 
-| Technique         | Description                                 |
-|-------------------|---------------------------------------------|
-| Zero-Shot         | Provides task instructions without examples |
-| One-Shot          | Provides one labelled example               |
-| Few-Shot          | Provides multiple labelled examples         |
-| Role-Based        | Assigns a domain-specific role to the LLM   |
-| Instruction-Based | Defines explicit rules and constraints      |
-| Context-Based     | Provides relevant contextual information    |
-| Combined          | Combines role, instructions and context     |
+| Technique          | Description                             |
+|--------------------|-----------------------------------------|
+| Zero-Shot          | Task instructions without examples      |
+| One-Shot           | One labelled example                    |
+| Few-Shot           | Multiple labelled examples              |
+| Role-Based         | Assigns a domain-specific role          |
+| Instruction-Based  | Defines explicit rules and constraints  |
+| Context-Based      | Provides contextual information         |
+| Combined           | Combines role, instructions and context |
+| Prompt Composition | Combines reusable prompt components     |
+| Prompt Chaining    | Connects multiple sequential LLM tasks  |
 
 ### Zero-Shot Prompting
 
-Provides task instructions without labelled examples.
+Provides instructions without labelled examples.
 
 ```text
 Classify the customer complaint.
@@ -297,7 +324,7 @@ Instructions:
 
 ### Context-Based Prompting
 
-Provides additional information relevant to the task.
+Provides relevant information to support a task.
 
 ```text
 Context:
@@ -307,8 +334,7 @@ by the bank, not a merchant purchase.
 
 ### Combined Prompting
 
-Combines multiple prompt components into a single
-prompt.
+Combines multiple prompt components.
 
 ```mermaid
 flowchart TD
@@ -320,8 +346,6 @@ flowchart TD
     E --> F["Step 6: Variable Injection"]
     F --> G["Step 7: Rendered Prompt"]
     G --> H["Step 8: LLM Inference"]
-
-    style G fill:#e3f2fd,stroke:#1976d2,color:#000
 ```
 
 ### System Prompt and User Prompt
@@ -335,30 +359,77 @@ The current implementation combines these components
 within a single prompt rather than using separate
 API-level system and user messages.
 
-## Prompt Engineering Execution Flow
+### Prompt Composition
+
+Prompt composition constructs prompts from reusable
+components.
+
+```go
+const ClassificationTemplate = roleComponent +
+classificationInstruction +
+instructionComponent + `
+
+Complaint summary: {{.Summary}}
+
+Category:
+`
+```
+
+### Prompt Chaining
+
+Prompt chaining decomposes a complex task into
+multiple sequential LLM tasks.
+
+The output of one task becomes an input to a
+subsequent task.
 
 ```mermaid
 flowchart TD
-    A["Step 1: Customer Complaint"]
-    A --> B["Step 2: Select Engineering Mode"]
-    B --> C["Role-Based"]
-    B --> D["Instruction-Based"]
-    B --> E["Context-Based"]
-    B --> F["Combined"]
-    C --> G["Step 3: Construct Prompt"]
-    D --> G
-    E --> G
-    F --> G
-    G --> H["Step 4: Render Template"]
-    H --> I["Step 5: LLM Inference"]
-    I --> J["Step 6: Display Result"]
+    A["Step 1: Original Complaint"]
+    A --> B["Step 2: Summary Prompt"]
+    B --> C["Step 3: LLM Call 1"]
+    C --> D["Step 4: Complaint Summary"]
+    D --> E["Step 5: Classification Prompt"]
+    E --> F["Step 6: LLM Call 2"]
+    F --> G["Step 7: Category"]
+    G --> H["Step 8: Routing Prompt"]
+    D --> H
+    H --> I["Step 9: LLM Call 3"]
+    I --> J["Step 10: Recommended Department"]
+    J --> K["Step 11: Consolidated Result"]
+    classDef llm fill: #fff3e0, stroke: #f57c00, color: #000
+    class C, F, I llm
 ```
+
+### Context Propagation
+
+Intermediate model responses are passed explicitly
+between independent LLM requests.
+
+| Stage          | Input                | Output                 |
+|----------------|----------------------|------------------------|
+| Summarization  | Original complaint   | Summary                |
+| Classification | Summary              | Category               |
+| Routing        | Summary and category | Recommended department |
+
+### Architecture and Execution Patterns
+
+| Property         | Implementation                   |
+|------------------|----------------------------------|
+| Architecture     | Pipeline Architecture            |
+| Execution        | Sequential Prompt Chaining       |
+| Orchestration    | Application-controlled execution |
+| Workflow length  | Three LLM calls                  |
+| Failure handling | Stop on first error              |
+| Autonomous agent | Not implemented                  |
+
+The application determines the sequence of LLM calls.
+The model does not dynamically select the next task.
 
 ## UML Class Diagram
 
 ```mermaid
 classDiagram
-
     class Strategy {
         <<enumeration>>
         ZeroShot
@@ -382,6 +453,12 @@ classDiagram
         +BuildEngineeredPrompt(mode, complaint, caseContext) string, error
     }
 
+    class PromptTemplates {
+        +SummaryTemplate string
+        +ClassificationTemplate string
+        +RoutingTemplate string
+    }
+
     class TemplateEngine {
         +Render(templateText, variables) string, error
     }
@@ -390,6 +467,15 @@ classDiagram
         +RunPromptTemplate(ctx, client) error
         +RunPromptStrategies(ctx, client) error
         +RunPromptEngineering(ctx, client) error
+        +RunPromptChain(ctx, client) error
+        +ExecutePromptChain(ctx, client, complaint) ChainResult, error
+        -generateChainStep(ctx, client, templateText, variables) string, error
+    }
+
+    class ChainResult {
+        +Summary string
+        +Category string
+        +RoutingTeam string
     }
 
     class Client {
@@ -416,16 +502,14 @@ classDiagram
     Application ..> Client
     Application ..> PromptStrategyModule
     Application ..> PromptEngineeringModule
+    Application ..> PromptTemplates
     Application ..> TemplateEngine
-
+    Application ..> ChainResult
     PromptStrategyModule ..> Strategy
     PromptStrategyModule ..> TemplateEngine
-
     PromptEngineeringModule ..> EngineeringMode
     PromptEngineeringModule ..> TemplateEngine
-
     Client <|.. OllamaClient
-
     Client ..> Request
     Client ..> Response
 ```
@@ -434,30 +518,31 @@ classDiagram
 
 ```mermaid
 sequenceDiagram
-
     actor U as User
     participant A as Application
-    participant P as PromptEngineering
     participant T as TemplateEngine
     participant C as OllamaClient
     participant O as Ollama
-
-    U->>A: Step 1: Run --engineering
-
-    loop Each prompting mode
-
-        A->>P: Step 2: BuildEngineeredPrompt
-        P->>P: Step 3: Select prompt components
-        P->>T: Step 4: Render template
-        T-->>P: Step 5: Rendered prompt
-        P-->>A: Step 6: Return prompt
-        A->>C: Step 7: Generate request
-        C->>O: Step 8: HTTP POST /api/generate
-        O-->>C: Step 9: JSON response
-        C-->>A: Step 10: Generated category
-        A-->>U: Step 11: Display result
-
-    end
+    U ->> A: Step 1: Run --chain
+    A ->> T: Step 2: Render summary prompt
+    T -->> A: Step 3: Rendered prompt
+    A ->> C: Step 4: Generate summary
+    C ->> O: Step 5: LLM call 1
+    O -->> C: Step 6: Summary
+    C -->> A: Step 7: Summary response
+    A ->> T: Step 8: Render classification prompt
+    T -->> A: Step 9: Rendered prompt
+    A ->> C: Step 10: Classify summary
+    C ->> O: Step 11: LLM call 2
+    O -->> C: Step 12: Category
+    C -->> A: Step 13: Category response
+    A ->> T: Step 14: Render routing prompt
+    T -->> A: Step 15: Rendered prompt
+    A ->> C: Step 16: Recommend department
+    C ->> O: Step 17: LLM call 3
+    O -->> C: Step 18: Department
+    C -->> A: Step 19: Department response
+    A -->> U: Step 20: Consolidated chain result
 ```
 
 ## Project Structure
@@ -475,7 +560,9 @@ prompt-structured-output-engine/
     │   ├── prompt_strategy.go
     │   ├── prompt_strategy_test.go
     │   ├── prompt_engineering.go
-    │   └── prompt_engineering_test.go
+    │   ├── prompt_engineering_test.go
+    │   ├── prompt_chain.go
+    │   └── prompt_chain_test.go
     ├── llm/
     │   ├── client.go
     │   ├── ollama.go
@@ -487,66 +574,73 @@ prompt-structured-output-engine/
         ├── strategies.go
         ├── strategies_test.go
         ├── engineering.go
-        └── engineering_test.go
+        ├── engineering_test.go
+        ├── chain.go
+        └── chain_test.go
 ```
 
 ## Design Patterns and Principles
 
-| Pattern or Principle   | Project Implementation                   | Benefit                  |
-|------------------------|------------------------------------------|--------------------------|
-| Compositional Design   | Reusable prompt components               | Flexible construction    |
-| Strategy Selection     | Prompting modes selected at runtime      | Behavior selection       |
-| Adapter                | OllamaClient                             | Provider abstraction     |
-| Dependency Injection   | Client passed into application functions | Loose coupling           |
-| Dependency Inversion   | Application depends on llm.Client        | Provider independence    |
-| DTO                    | Request and Response structs             | Structured data transfer |
-| Single Responsibility  | Dedicated prompt engine                  | Focused responsibilities |
-| Separation of Concerns | app, llm and prompt packages             | Maintainability          |
-| Encapsulation          | Private OllamaClient fields              | Controlled access        |
-| DRY                    | Shared instructions and examples         | Reduced duplication      |
-| Fail-Fast              | Invalid mode and template validation     | Early error detection    |
-| Pipeline               | Construct, render and execute            | Clear processing flow    |
-| KISS                   | Native Go standard libraries             | Reduced complexity       |
-| Open/Closed Principle  | Provider abstraction through interfaces  | Extensibility            |
+| Pattern or Principle   | Project Implementation                     | Benefit                  |
+|------------------------|--------------------------------------------|--------------------------|
+| Pipeline               | Sequential prompt chain                    | Task decomposition       |
+| Compositional Design   | Reusable prompt components                 | Flexible construction    |
+| Strategy Selection     | Runtime prompting modes                    | Behavior selection       |
+| Adapter                | OllamaClient                               | Provider abstraction     |
+| Dependency Injection   | Client passed into application functions   | Loose coupling           |
+| Dependency Inversion   | Application depends on llm.Client          | Provider independence    |
+| DTO                    | ChainResult, Request and Response          | Structured data transfer |
+| Single Responsibility  | Focused application and template functions | Maintainability          |
+| Separation of Concerns | app, llm and prompt packages               | Clear responsibilities   |
+| Encapsulation          | Private client fields and helper functions | Controlled access        |
+| DRY                    | Shared templates and generateChainStep     | Reduced duplication      |
+| Fail-Fast              | Stop chain on failure                      | Avoid unnecessary work   |
+| KISS                   | Native Go libraries and fixed workflow     | Reduced complexity       |
+| Open/Closed Principle  | Provider abstraction                       | Extensibility            |
+
+### Pipeline Pattern
+
+Processing is divided into sequential stages.
+
+```mermaid
+flowchart LR
+    A["Step 1: Complaint"]
+    B["Step 2: Summarization"]
+    C["Step 3: Classification"]
+    D["Step 4: Routing Recommendation"]
+    A --> B --> C --> D
+```
+
+Each stage has a focused responsibility.
+
+Intermediate outputs are passed explicitly to
+subsequent stages.
 
 ### Compositional Design
 
-Complex prompts are constructed from smaller reusable
-components.
+Complex prompts are constructed using smaller
+reusable components.
 
 ```go
-case Combined:
-templateText += roleComponent
-templateText += instructionComponent
-templateText += contextComponent
+const ClassificationTemplate = roleComponent +
+classificationInstruction +
+instructionComponent + `
+
+Complaint summary: {{.Summary}}
+
+Category:
+`
 ```
 
-```mermaid
-flowchart TD
-    A["Step 1: Select Components"]
-    A --> B["Role"]
-    A --> C["Instructions"]
-    A --> D["Context"]
-    B --> E["Step 2: Compose Prompt"]
-    C --> E
-    D --> E
-    E --> F["Step 3: Render Template"]
-    F --> G["Step 4: LLM Inference"]
-```
-
-Benefits:
-
-- Reusability
-- Flexible prompt construction
-- Maintainability
-- Reduced duplication
+Benefits include reusability, maintainability and
+reduced duplication.
 
 This demonstrates composition as a design principle,
 not the GoF Composite structural design pattern.
 
 ### Strategy Selection
 
-Different prompting behaviors are selected at runtime.
+Prompting behaviors are selected at runtime.
 
 ```go
 switch mode {
@@ -580,7 +674,7 @@ request Request,
 }
 ```
 
-Application code does not need to manage
+The application does not need to manage
 provider-specific HTTP requests.
 
 ### Dependency Injection
@@ -588,14 +682,15 @@ provider-specific HTTP requests.
 The LLM client is supplied externally.
 
 ```go
-func RunPromptEngineering(
+func ExecutePromptChain(
 ctx context.Context,
 client llm.Client,
-) error
+complaint string,
+) (ChainResult, error)
 ```
 
 This permits real and mock LLM clients without
-changing application workflow logic.
+changing the application workflow.
 
 ### Dependency Inversion Principle
 
@@ -611,7 +706,7 @@ classDiagram
     class OllamaClient
     class MockClient
 
-    Application ..> Client : depends on
+    Application ..> Client: depends on
     Client <|.. OllamaClient
     Client <|.. MockClient
 ```
@@ -619,42 +714,42 @@ classDiagram
 ### Data Transfer Object Pattern
 
 Request and response structs transfer data between
-the application and LLM integration layers.
+application and LLM integration layers.
+
+ChainResult consolidates the outputs from multiple
+LLM calls.
 
 ```go
-type Request struct {
-    Prompt  string
-    Options GenerationOptions
-}
-
-type Response struct {
-    Text string
+type ChainResult struct {
+Summary     string
+Category    string
+RoutingTeam string
 }
 ```
 
 ### Single Responsibility Principle
 
-Each component has a focused responsibility.
+Each component has one focused responsibility.
 
 - Application: Coordinates workflows.
 - TemplateEngine: Renders templates.
 - BuildPrompt: Constructs shot-based prompts.
-- BuildEngineeredPrompt: Constructs role, instruction
-  and context-based prompts.
+- BuildEngineeredPrompt: Constructs engineered prompts.
+- ExecutePromptChain: Orchestrates sequential LLM stages.
+- generateChainStep: Renders and executes one chain stage.
 - OllamaClient: Communicates with Ollama.
 
 ### Separation of Concerns
 
 The application separates responsibilities into packages.
 
-- app: Application workflows.
+- app: Application workflows and orchestration.
 - llm: LLM integration and data models.
 - prompt: Prompt construction and rendering.
 
 ### Encapsulation
 
-Internal client configuration is maintained through
-unexported struct fields.
+Internal client configuration uses unexported fields.
 
 ```go
 type OllamaClient struct {
@@ -664,54 +759,43 @@ httpClient *http.Client
 }
 ```
 
+The generateChainStep function is also unexported.
+
 ### DRY — Don't Repeat Yourself
 
-Shared instructions, examples and prompt templates
-are defined once and reused across prompting modes.
+Shared prompt components and execution logic
+are defined once and reused.
 
-```go
-templateText := classificationInstruction
-```
+The generateChainStep function provides common
+template rendering, request creation and inference
+execution for all three chain stages.
 
 ### Fail-Fast Principle
 
-Unsupported engineering modes return an error
-before an LLM request is executed.
+The chain stops immediately when a stage fails.
 
 ```go
-default:
-    return "", fmt.Errorf(
-        "unsupported engineering mode: %s",
-        mode,
-    )
+if err != nil {
+return ChainResult{}, err
+}
 ```
 
-### Pipeline Pattern
-
-The prompt workflow consists of sequential stages.
-
-```mermaid
-flowchart LR
-    A["Step 1: Input"]
-    B["Step 2: Construct Prompt"]
-    C["Step 3: Render Template"]
-    D["Step 4: LLM Inference"]
-    E["Step 5: Output"]
-    A --> B --> C --> D --> E
-```
+Subsequent LLM calls are not executed after a failure.
 
 ### KISS — Keep It Simple
 
-Native Go libraries, small functions and minimal
-abstractions are used to focus on AI learning.
+The project uses native Go libraries, small functions
+and a fixed sequential workflow.
+
+Additional orchestration frameworks are not required.
 
 ### Open/Closed Principle
 
 Additional LLM providers can implement the Client
 interface without modifying application workflows.
 
-Adding new prompting modes currently requires updating
-the switch-based prompt selection logic.
+The current prompt modes and fixed chain stages still
+require code modification when their behavior changes.
 
 ## Prerequisites
 
@@ -771,7 +855,7 @@ go run . --template
 go run . --strategies
 ```
 
-Illustrative results:
+Illustrative responses:
 
 ```text
 Strategy: zero_shot
@@ -790,7 +874,7 @@ Response: FRAUD
 go run . --engineering
 ```
 
-Illustrative results:
+Illustrative responses:
 
 ```text
 Mode: role_based
@@ -806,8 +890,26 @@ Mode: combined
 Response: BILLING
 ```
 
-The application also prints the complete rendered
-prompt for each mode.
+## Run Prompt Chain Demo
+
+```bash
+go run . --chain
+```
+
+Illustrative response:
+
+```text
+Original Complaint: I noticed that someone used
+my credit card yesterday without my permission.
+Please investigate this transaction.
+
+Summary: Customer reported an unauthorized
+credit card transaction.
+
+Category: FRAUD
+
+Routing Team: Fraud Operations
+```
 
 Actual model responses may vary.
 
@@ -817,7 +919,7 @@ Actual model responses may vary.
 go test ./... -v
 ```
 
-Expected total: 27 unit tests.
+Expected total: 32 unit tests.
 
 Unit tests do not require a running Ollama instance.
 
@@ -839,6 +941,14 @@ go fmt ./...
 go build ./...
 ```
 
+## Limitations
+
+- Multiple sequential LLM calls increase latency and token usage.
+- Incorrect intermediate responses can affect subsequent stages.
+- Automated output validation is not implemented.
+- Routing is an informational recommendation only.
+- No autonomous agent execution is implemented.
+
 ## Project Roadmap
 
 | Version | Milestone                                   | Status      |
@@ -847,13 +957,13 @@ go build ./...
 | V1.1    | Ollama LLM Client and Generation Parameters | Completed   |
 | V1.2    | Prompt Templates and Variable Injection     | Completed   |
 | V1.3    | Zero-Shot, One-Shot and Few-Shot Prompting  | Completed   |
-| V1.4    | Role, Instruction and Context Engineering   | In Progress |
-| V1.5    | Prompt Composition and Chaining             | Pending     |
+| V1.4    | Role, Instruction and Context Engineering   | Completed   |
+| V1.5    | Prompt Composition and Chaining             | In Progress |
 | V1.6    | Structured JSON Output                      | Pending     |
 | V1.7    | Schema and Go Struct Validation             | Pending     |
 | V1.8    | Output Repair and Retry                     | Pending     |
 | V1.9    | Prompt Registry and Versioning              | Pending     |
-| V1.10   | Prompt Security                             | Pending     |
+| V1.10   | Prompt Security and Guardrails              | Pending     |
 | V1.11   | Prompt Evaluation and Benchmarking          | Pending     |
 | V2.0    | REST API and Integrated UI                  | Pending     |
 

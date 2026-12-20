@@ -14,7 +14,7 @@ func Name() string {
 }
 
 func Version() string {
-	return "1.4.0"
+	return "1.5.0"
 }
 
 func Run() {

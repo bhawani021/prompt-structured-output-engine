@@ -18,7 +18,7 @@ func TestName(t *testing.T) {
 }
 
 func TestVersion(t *testing.T) {
-	expected := "1.4.0"
+	expected := "1.5.0"
 
 	if Version() != expected {
 		t.Errorf("expected %q, got %q", expected, Version())

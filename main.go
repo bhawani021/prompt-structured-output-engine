@@ -45,6 +45,12 @@ func main() {
 			log.Fatal(err)
 		}
 
+	case "--chain":
+		err := app.RunPromptChain(ctx, client)
+		if err != nil {
+			log.Fatal(err)
+		}
+
 	default:
 		log.Fatal("Unknow execution mode")
 
