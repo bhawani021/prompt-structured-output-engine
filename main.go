@@ -51,6 +51,12 @@ func main() {
 			log.Fatal(err)
 		}
 
+	case "--structured":
+		err := app.RunStructuredOutput(ctx, client)
+		if err != nil {
+			log.Fatal(err)
+		}
+
 	default:
 		log.Fatal("Unknow execution mode")
 

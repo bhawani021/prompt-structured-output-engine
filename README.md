@@ -8,21 +8,21 @@ and prompt evaluation using Ollama.
 ## Business Problem
 
 Enterprise applications integrating Large Language Models
-require consistent, reusable and predictable prompts.
+require consistent, reusable and machine-readable responses.
 
-Complex tasks executed through a single prompt may produce
-inconsistent outputs and make errors difficult to isolate.
+Unstructured model responses make downstream application
+integration difficult and can introduce unreliable processing.
 
 This project explores practical techniques for constructing,
-composing and orchestrating LLM prompts.
+composing, orchestrating and processing LLM prompts and responses.
 
 ## Project Information
 
 | Property              | Value              |
 |-----------------------|--------------------|
 | Project ID            | P017               |
-| Current milestone     | V1.5               |
-| Application version   | 1.5.0              |
+| Current milestone     | V1.6               |
+| Application version   | 1.6.0              |
 | Language              | Golang             |
 | IDE                   | GoLand             |
 | Dependency management | Go Modules         |
@@ -53,9 +53,15 @@ composing and orchestrating LLM prompts.
 - Prompt composition
 - Prompt chaining
 - Task decomposition
-- Intermediate LLM responses
 - Sequential LLM orchestration
+- Intermediate LLM responses
 - Context propagation
+- Structured JSON output
+- Ollama JSON mode
+- Constrained output generation
+- JSON serialization and deserialization
+- JSON-to-Go struct mapping
+- Type-safe LLM integration
 - Reusable prompt components
 - Provider-independent LLM integration
 - Software architecture and design principles
@@ -84,33 +90,27 @@ flowchart TD
     B --> E["Shot-Based Prompting"]
     B --> F["Role, Instruction and Context Engineering"]
     B --> G["Prompt Chain Orchestrator"]
-    E --> E1["Zero-Shot"]
-    E --> E2["One-Shot"]
-    E --> E3["Few-Shot"]
-    F --> F1["Role-Based"]
-    F --> F2["Instruction-Based"]
-    F --> F3["Context-Based"]
-    F --> F4["Combined"]
-    D --> H["Step 3: Template Engine"]
-    E1 --> H
-    E2 --> H
-    E3 --> H
-    F1 --> H
-    F2 --> H
-    F3 --> H
-    F4 --> H
-    G --> H
-    H --> I["Step 4: Rendered Prompt"]
-    C --> J["Step 5: LLM Client Interface"]
-    I --> J
-    J --> K["Step 6: OllamaClient"]
-    K --> L["Step 7: Go HTTP Client"]
-    L --> M["Step 8: Ollama - llama3.2:3b"]
-    M --> N["Step 9: Generated Response"]
-    N --> O["Step 10: Display Result"]
-    N -->|" Intermediate result in chain mode "| G
-    style H fill: #e3f2fd, stroke: #1976d2, color: #000
-    style M fill: #fff3e0, stroke: #f57c00, color: #000
+    B --> H["Structured Output Workflow"]
+    D --> I["Step 3: Template Engine"]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    I --> J["Step 4: Rendered Prompt"]
+    C --> K["Step 5: LLM Client Interface"]
+    J --> K
+    K --> L["Step 6: OllamaClient"]
+    L --> M["Step 7: Go HTTP Client"]
+    M --> N["Step 8: Ollama - llama3.2:3b"]
+    N --> O["Step 9: Generated Response"]
+    O -->|" Intermediate chain stage "| G
+    O -->|" Structured mode "| P["Step 10: JSON Deserialization"]
+    O -->|" Text or final chain response "| R["Step 12: Display Result"]
+    P --> Q["Step 11: Go Domain Struct"]
+    Q --> R
+    style I fill: #e3f2fd, stroke: #1976d2, color: #000
+    style N fill: #fff3e0, stroke: #f57c00, color: #000
+    style Q fill: #e8f5e9, stroke: #388e3c, color: #000
 ```
 
 ## V1.0 — Golang Project Foundation
@@ -192,6 +192,22 @@ Status: Completed and verified.
 - Fail-fast chain execution
 - Independent unit tests
 
+Status: Completed and verified.
+
+## V1.6 — Structured JSON Output
+
+- Ollama JSON mode
+- Optional LLM output format parameter
+- Structured JSON prompt
+- JSON serialization
+- JSON deserialization
+- Typed Go domain struct
+- JSON-to-struct mapping
+- Malformed JSON handling
+- JSON field type error handling
+- Backward-compatible LLM requests
+- Independent unit tests
+
 Status: Implementation provided; verification pending.
 
 ## LLM Generation Parameters
@@ -203,8 +219,8 @@ Status: Implementation provided; verification pending.
 | Top-P       |   0.9 | Restricts sampling using cumulative probability  |
 | Num Predict |   150 | Maximum generated tokens                         |
 
-All prompting strategies and chain stages use
-identical generation parameters.
+Prompting strategies and chain stages use identical
+generation parameters for consistent experimentation.
 
 ## Business Use Case
 
@@ -218,13 +234,11 @@ summarization, classification and department recommendation.
 | PAYMENTS | Payment and transfer issues | Payments Operations |
 | SERVICE  | Customer service issues     | Customer Service    |
 
-Model responses are displayed for educational purposes.
+The application displays model-generated results
+for educational purposes.
 
 The application does not perform actual complaint routing,
 execute financial transactions or access customer accounts.
-
-Automated accuracy evaluation and output validation
-are not implemented in the current milestone.
 
 ## Prompt Engineering Techniques
 
@@ -238,7 +252,8 @@ are not implemented in the current milestone.
 | Context-Based      | Provides contextual information         |
 | Combined           | Combines role, instructions and context |
 | Prompt Composition | Combines reusable prompt components     |
-| Prompt Chaining    | Connects multiple sequential LLM tasks  |
+| Prompt Chaining    | Connects sequential LLM tasks           |
+| Structured Output  | Requests machine-readable responses     |
 
 ### Zero-Shot Prompting
 
@@ -414,17 +429,133 @@ between independent LLM requests.
 
 ### Architecture and Execution Patterns
 
-| Property         | Implementation                   |
-|------------------|----------------------------------|
-| Architecture     | Pipeline Architecture            |
-| Execution        | Sequential Prompt Chaining       |
-| Orchestration    | Application-controlled execution |
-| Workflow length  | Three LLM calls                  |
-| Failure handling | Stop on first error              |
-| Autonomous agent | Not implemented                  |
+| Property         | Implementation                  |
+|------------------|---------------------------------|
+| Architecture     | Pipeline Architecture           |
+| Execution        | Sequential Prompt Chaining      |
+| Orchestration    | Application-controlled workflow |
+| Chain length     | Three LLM calls                 |
+| Failure handling | Stop on first error             |
+| Autonomous agent | Not implemented                 |
 
-The application determines the sequence of LLM calls.
-The model does not dynamically select the next task.
+## Structured Output
+
+Structured output constrains LLM responses to
+a machine-readable format.
+
+### Unstructured Response
+
+```text
+The complaint belongs to the FRAUD category
+and should be routed to Fraud Operations.
+```
+
+### Structured JSON Response
+
+```json
+{
+  "category": "FRAUD",
+  "department": "Fraud Operations"
+}
+```
+
+### Ollama JSON Mode
+
+JSON generation is enabled using the format
+parameter in the Ollama request.
+
+```json
+{
+  "model": "llama3.2:3b",
+  "prompt": "Classify the complaint and return JSON",
+  "stream": false,
+  "format": "json"
+}
+```
+
+JSON mode constrains output syntax but does not
+guarantee business correctness, required fields
+or allowed category values.
+
+### JSON Serialization
+
+Go request structs are converted into JSON
+before transmission to the Ollama API.
+
+```go
+Format string `json:"format,omitempty"`
+```
+
+The omitempty option excludes the format field
+when its value is empty.
+
+This preserves compatibility with existing text
+generation workflows.
+
+### JSON Deserialization
+
+Generated JSON text is converted into a typed Go struct.
+
+```go
+type ComplaintResult struct {
+Category   string `json:"category"`
+Department string `json:"department"`
+}
+```
+
+```go
+json.Unmarshal([]byte(text), &result)
+```
+
+### Structured Output Execution Flow
+
+```mermaid
+flowchart TD
+
+    A["Step 1: Customer Complaint"]
+    A --> B["Step 2: Structured Prompt"]
+    B --> C["Step 3: LLM Request with JSON Format"]
+    C --> D["Step 4: Ollama JSON Mode"]
+    D --> E["Step 5: Generated JSON Text"]
+    E --> F["Step 6: json.Unmarshal"]
+    F --> G{"Step 7: Parsing Successful?"}
+
+    G -->|Yes| H["Step 8: ComplaintResult Struct"]
+    G -->|No| I["Return Parsing Error"]
+
+    H --> J["Step 9: Display Result"]
+
+    style H fill:#e8f5e9,stroke:#388e3c,color:#000
+    style I fill:#ffebee,stroke:#d32f2f,color:#000
+```
+
+### Two-Level JSON Processing
+
+The integration processes two JSON layers.
+
+| Layer      | Purpose                            |
+|------------|------------------------------------|
+| Outer JSON | Ollama API response                |
+| Inner JSON | LLM-generated business information |
+
+```mermaid
+flowchart TD
+    A["Step 1: Ollama HTTP Response"]
+    A --> B["Step 2: Decode API Response"]
+    B --> C["Step 3: Extract Generated JSON Text"]
+    C --> D["Step 4: Deserialize Generated JSON"]
+    D --> E["Step 5: Go Domain Struct"]
+```
+
+### JSON Mode and JSON Schema
+
+JSON mode constrains output to JSON syntax.
+
+JSON Schema additionally defines expected fields,
+data types and structural constraints.
+
+Schema enforcement and business validation are not
+implemented in the current milestone.
 
 ## UML Class Diagram
 
@@ -457,6 +588,7 @@ classDiagram
         +SummaryTemplate string
         +ClassificationTemplate string
         +RoutingTemplate string
+        +StructuredComplaintTemplate string
     }
 
     class TemplateEngine {
@@ -469,13 +601,23 @@ classDiagram
         +RunPromptEngineering(ctx, client) error
         +RunPromptChain(ctx, client) error
         +ExecutePromptChain(ctx, client, complaint) ChainResult, error
-        -generateChainStep(ctx, client, templateText, variables) string, error
+        +RunStructuredOutput(ctx, client) error
+        +GenerateComplaintResult(ctx, client, complaint) ComplaintResult, error
     }
 
     class ChainResult {
         +Summary string
         +Category string
         +RoutingTeam string
+    }
+
+    class ComplaintResult {
+        +Category string
+        +Department string
+    }
+
+    class StructuredParser {
+        +ParseComplaintResult(text) ComplaintResult, error
     }
 
     class Client {
@@ -493,6 +635,7 @@ classDiagram
     class Request {
         +Prompt string
         +Options GenerationOptions
+        +Format string
     }
 
     class Response {
@@ -505,6 +648,9 @@ classDiagram
     Application ..> PromptTemplates
     Application ..> TemplateEngine
     Application ..> ChainResult
+    Application ..> StructuredParser
+    Application ..> ComplaintResult
+    StructuredParser ..> ComplaintResult
     PromptStrategyModule ..> Strategy
     PromptStrategyModule ..> TemplateEngine
     PromptEngineeringModule ..> EngineeringMode
@@ -523,26 +669,18 @@ sequenceDiagram
     participant T as TemplateEngine
     participant C as OllamaClient
     participant O as Ollama
-    U ->> A: Step 1: Run --chain
-    A ->> T: Step 2: Render summary prompt
+    participant P as StructuredParser
+    U ->> A: Step 1: Run --structured
+    A ->> T: Step 2: Render structured prompt
     T -->> A: Step 3: Rendered prompt
-    A ->> C: Step 4: Generate summary
-    C ->> O: Step 5: LLM call 1
-    O -->> C: Step 6: Summary
-    C -->> A: Step 7: Summary response
-    A ->> T: Step 8: Render classification prompt
-    T -->> A: Step 9: Rendered prompt
-    A ->> C: Step 10: Classify summary
-    C ->> O: Step 11: LLM call 2
-    O -->> C: Step 12: Category
-    C -->> A: Step 13: Category response
-    A ->> T: Step 14: Render routing prompt
-    T -->> A: Step 15: Rendered prompt
-    A ->> C: Step 16: Recommend department
-    C ->> O: Step 17: LLM call 3
-    O -->> C: Step 18: Department
-    C -->> A: Step 19: Department response
-    A -->> U: Step 20: Consolidated chain result
+    A ->> C: Step 4: Generate with Format=json
+    C ->> O: Step 5: HTTP POST /api/generate
+    O -->> C: Step 6: API response
+    C -->> A: Step 7: Generated JSON text
+    A ->> P: Step 8: ParseComplaintResult
+    P ->> P: Step 9: json.Unmarshal
+    P -->> A: Step 10: ComplaintResult struct
+    A -->> U: Step 11: Display result
 ```
 
 ## Project Structure
@@ -562,41 +700,86 @@ prompt-structured-output-engine/
     │   ├── prompt_engineering.go
     │   ├── prompt_engineering_test.go
     │   ├── prompt_chain.go
-    │   └── prompt_chain_test.go
+    │   ├── prompt_chain_test.go
+    │   ├── structured_output.go
+    │   └── structured_output_test.go
     ├── llm/
     │   ├── client.go
     │   ├── ollama.go
-    │   └── ollama_test.go
-    └── prompt/
-        ├── template_engine.go
-        ├── template_engine_test.go
-        ├── complaint_template.go
-        ├── strategies.go
-        ├── strategies_test.go
-        ├── engineering.go
-        ├── engineering_test.go
-        ├── chain.go
-        └── chain_test.go
+    │   ├── ollama_test.go
+    │   └── ollama_format_test.go
+    ├── prompt/
+    │   ├── template_engine.go
+    │   ├── template_engine_test.go
+    │   ├── complaint_template.go
+    │   ├── strategies.go
+    │   ├── strategies_test.go
+    │   ├── engineering.go
+    │   ├── engineering_test.go
+    │   ├── chain.go
+    │   ├── chain_test.go
+    │   └── structured.go
+    └── structured/
+        ├── complaint.go
+        └── complaint_test.go
 ```
 
 ## Design Patterns and Principles
 
-| Pattern or Principle   | Project Implementation                     | Benefit                  |
-|------------------------|--------------------------------------------|--------------------------|
-| Pipeline               | Sequential prompt chain                    | Task decomposition       |
-| Compositional Design   | Reusable prompt components                 | Flexible construction    |
-| Strategy Selection     | Runtime prompting modes                    | Behavior selection       |
-| Adapter                | OllamaClient                               | Provider abstraction     |
-| Dependency Injection   | Client passed into application functions   | Loose coupling           |
-| Dependency Inversion   | Application depends on llm.Client          | Provider independence    |
-| DTO                    | ChainResult, Request and Response          | Structured data transfer |
-| Single Responsibility  | Focused application and template functions | Maintainability          |
-| Separation of Concerns | app, llm and prompt packages               | Clear responsibilities   |
-| Encapsulation          | Private client fields and helper functions | Controlled access        |
-| DRY                    | Shared templates and generateChainStep     | Reduced duplication      |
-| Fail-Fast              | Stop chain on failure                      | Avoid unnecessary work   |
-| KISS                   | Native Go libraries and fixed workflow     | Reduced complexity       |
-| Open/Closed Principle  | Provider abstraction                       | Extensibility            |
+| Pattern or Principle   | Project Implementation                          | Benefit                  |
+|------------------------|-------------------------------------------------|--------------------------|
+| DTO                    | ComplaintResult, ChainResult, Request, Response | Structured data transfer |
+| Data Mapping           | JSON-to-Go struct conversion                    | Typed domain information |
+| Pipeline               | Sequential prompt chain                         | Task decomposition       |
+| Compositional Design   | Reusable prompt components                      | Flexible construction    |
+| Strategy Selection     | Runtime prompting modes                         | Behavior selection       |
+| Adapter                | OllamaClient                                    | Provider abstraction     |
+| Dependency Injection   | Client passed into application functions        | Loose coupling           |
+| Dependency Inversion   | Application depends on llm.Client               | Provider independence    |
+| Single Responsibility  | Dedicated structured parser                     | Focused responsibilities |
+| Separation of Concerns | app, llm, prompt and structured packages        | Maintainability          |
+| Encapsulation          | Private client fields and helpers               | Controlled access        |
+| DRY                    | Shared templates and generateChainStep          | Reduced duplication      |
+| Fail-Fast              | Stop on inference or parsing errors             | Avoid invalid processing |
+| KISS                   | Native Go libraries                             | Reduced complexity       |
+| Open/Closed Principle  | Provider abstraction                            | Extensibility            |
+
+### Data Transfer Object Pattern
+
+DTOs transfer structured information between
+application components.
+
+```go
+type ComplaintResult struct {
+    Category   string `json:"category"`
+    Department string `json:"department"`
+}
+```
+
+ChainResult consolidates intermediate LLM outputs.
+
+```go
+type ChainResult struct {
+    Summary     string
+    Category    string
+    RoutingTeam string
+}
+```
+
+Request and Response transfer information across
+the LLM integration boundary.
+
+### Data Mapping
+
+Generated JSON is mapped to typed Go structs
+using the standard encoding/json package.
+
+```go
+json.Unmarshal([]byte(text), &result)
+```
+
+This demonstrates data mapping and deserialization,
+not a full database-oriented Data Mapper pattern.
 
 ### Pipeline Pattern
 
@@ -608,13 +791,12 @@ flowchart LR
     B["Step 2: Summarization"]
     C["Step 3: Classification"]
     D["Step 4: Routing Recommendation"]
+
     A --> B --> C --> D
 ```
 
-Each stage has a focused responsibility.
-
-Intermediate outputs are passed explicitly to
-subsequent stages.
+Intermediate outputs are passed explicitly
+to subsequent stages.
 
 ### Compositional Design
 
@@ -622,17 +804,14 @@ Complex prompts are constructed using smaller
 reusable components.
 
 ```go
-const ClassificationTemplate = roleComponent +
-classificationInstruction +
-instructionComponent + `
+const StructuredComplaintTemplate = roleComponent +
+    instructionComponent + `
 
-Complaint summary: {{.Summary}}
-
-Category:
+Classify the customer complaint and return JSON.
 `
 ```
 
-Benefits include reusability, maintainability and
+Benefits include reuse, maintainability and
 reduced duplication.
 
 This demonstrates composition as a design principle,
@@ -640,20 +819,20 @@ not the GoF Composite structural design pattern.
 
 ### Strategy Selection
 
-Prompting behaviors are selected at runtime.
+Different prompting behaviors are selected at runtime.
 
 ```go
 switch mode {
 case RoleBased:
-templateText += roleComponent
+    templateText += roleComponent
 case InstructionBased:
-templateText += instructionComponent
+    templateText += instructionComponent
 case ContextBased:
-templateText += contextComponent
+    templateText += contextComponent
 case Combined:
-templateText += roleComponent
-templateText += instructionComponent
-templateText += contextComponent
+    templateText += roleComponent
+    templateText += instructionComponent
+    templateText += contextComponent
 }
 ```
 
@@ -667,30 +846,29 @@ provider-independent interface.
 
 ```go
 type Client interface {
-Generate(
-ctx context.Context,
-request Request,
-) (Response, error)
+    Generate(
+        ctx context.Context,
+        request Request,
+    ) (Response, error)
 }
 ```
 
-The application does not need to manage
-provider-specific HTTP requests.
+Provider-specific request serialization remains
+inside the Ollama client.
 
 ### Dependency Injection
 
 The LLM client is supplied externally.
 
 ```go
-func ExecutePromptChain(
-ctx context.Context,
-client llm.Client,
-complaint string,
-) (ChainResult, error)
+func GenerateComplaintResult(
+    ctx context.Context,
+    client llm.Client,
+    complaint string,
+) (structured.ComplaintResult, error)
 ```
 
-This permits real and mock LLM clients without
-changing the application workflow.
+This permits real and mock LLM clients.
 
 ### Dependency Inversion Principle
 
@@ -706,37 +884,23 @@ classDiagram
     class OllamaClient
     class MockClient
 
-    Application ..> Client: depends on
+    Application ..> Client : depends on
     Client <|.. OllamaClient
     Client <|.. MockClient
 ```
 
-### Data Transfer Object Pattern
-
-Request and response structs transfer data between
-application and LLM integration layers.
-
-ChainResult consolidates the outputs from multiple
-LLM calls.
-
-```go
-type ChainResult struct {
-Summary     string
-Category    string
-RoutingTeam string
-}
-```
-
 ### Single Responsibility Principle
 
-Each component has one focused responsibility.
+Each component has a focused responsibility.
 
 - Application: Coordinates workflows.
 - TemplateEngine: Renders templates.
 - BuildPrompt: Constructs shot-based prompts.
 - BuildEngineeredPrompt: Constructs engineered prompts.
 - ExecutePromptChain: Orchestrates sequential LLM stages.
-- generateChainStep: Renders and executes one chain stage.
+- generateChainStep: Executes one chain stage.
+- GenerateComplaintResult: Orchestrates structured generation.
+- ParseComplaintResult: Deserializes generated JSON.
 - OllamaClient: Communicates with Ollama.
 
 ### Separation of Concerns
@@ -746,6 +910,7 @@ The application separates responsibilities into packages.
 - app: Application workflows and orchestration.
 - llm: LLM integration and data models.
 - prompt: Prompt construction and rendering.
+- structured: Structured response parsing and domain objects.
 
 ### Encapsulation
 
@@ -759,43 +924,48 @@ httpClient *http.Client
 }
 ```
 
-The generateChainStep function is also unexported.
+Internal execution helpers are also unexported.
 
 ### DRY — Don't Repeat Yourself
 
-Shared prompt components and execution logic
-are defined once and reused.
+Shared instructions, role components and prompt execution
+logic are defined once and reused across workflows.
 
-The generateChainStep function provides common
-template rendering, request creation and inference
-execution for all three chain stages.
+The existing TemplateEngine and OllamaClient support
+both unstructured and structured generation.
 
 ### Fail-Fast Principle
 
-The chain stops immediately when a stage fails.
+Invalid responses return an error immediately.
 
 ```go
 if err != nil {
-return ChainResult{}, err
+    return ComplaintResult{}, err
 }
 ```
 
-Subsequent LLM calls are not executed after a failure.
+A failed response is not processed further.
 
 ### KISS — Keep It Simple
 
 The project uses native Go libraries, small functions
-and a fixed sequential workflow.
+and minimal abstractions.
 
-Additional orchestration frameworks are not required.
+JSON mode and JSON deserialization are implemented
+without external dependencies.
 
 ### Open/Closed Principle
 
 Additional LLM providers can implement the Client
 interface without modifying application workflows.
 
-The current prompt modes and fixed chain stages still
-require code modification when their behavior changes.
+The Format field extends request behavior without
+changing the existing Generate method signature.
+
+Individual providers must support the requested format.
+
+The current prompting modes and fixed chain stages
+still require modification when their behavior changes.
 
 ## Prerequisites
 
@@ -911,6 +1081,29 @@ Category: FRAUD
 Routing Team: Fraud Operations
 ```
 
+## Run Structured Output Demo
+
+```bash
+go run . --structured
+```
+
+Illustrative generated JSON:
+
+```json
+{
+  "category": "FRAUD",
+  "department": "Fraud Operations"
+}
+```
+
+Application output:
+
+```text
+Complaint: Someone used my credit card without permission.
+Category: FRAUD
+Department: Fraud Operations
+```
+
 Actual model responses may vary.
 
 ## Run Unit Tests
@@ -919,7 +1112,7 @@ Actual model responses may vary.
 go test ./... -v
 ```
 
-Expected total: 32 unit tests.
+Expected total: 40 unit tests.
 
 Unit tests do not require a running Ollama instance.
 
@@ -943,9 +1136,13 @@ go build ./...
 
 ## Limitations
 
-- Multiple sequential LLM calls increase latency and token usage.
-- Incorrect intermediate responses can affect subsequent stages.
-- Automated output validation is not implemented.
+- Intermediate LLM errors can affect subsequent chain stages.
+- Sequential LLM calls increase latency and token usage.
+- JSON mode does not guarantee business correctness.
+- Missing fields and unexpected fields are not strictly validated.
+- JSON null values are not explicitly rejected.
+- JSON Schema validation is not implemented.
+- Automatic retries are not implemented.
 - Routing is an informational recommendation only.
 - No autonomous agent execution is implemented.
 
@@ -958,14 +1155,18 @@ go build ./...
 | V1.2    | Prompt Templates and Variable Injection     | Completed   |
 | V1.3    | Zero-Shot, One-Shot and Few-Shot Prompting  | Completed   |
 | V1.4    | Role, Instruction and Context Engineering   | Completed   |
-| V1.5    | Prompt Composition and Chaining             | In Progress |
-| V1.6    | Structured JSON Output                      | Pending     |
+| V1.5    | Prompt Composition and Chaining             | Completed   |
+| V1.6    | Structured JSON Output                      | In Progress |
 | V1.7    | Schema and Go Struct Validation             | Pending     |
 | V1.8    | Output Repair and Retry                     | Pending     |
 | V1.9    | Prompt Registry and Versioning              | Pending     |
 | V1.10   | Prompt Security and Guardrails              | Pending     |
 | V1.11   | Prompt Evaluation and Benchmarking          | Pending     |
 | V2.0    | REST API and Integrated UI                  | Pending     |
+
+## References
+
+- [Ollama Generate API](https://docs.ollama.com/api/generate)
 
 ## Disclaimer
 

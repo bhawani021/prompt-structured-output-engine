@@ -21,6 +21,7 @@ type ollamaRequest struct {
 	Prompt  string            `json:"prompt"`
 	Stream  bool              `json:"stream"`
 	Options GenerationOptions `json:"options"`
+	Format  string            `json:"format,omitempty"`
 }
 
 type ollamaResponse struct {
@@ -47,6 +48,7 @@ func (c *OllamaClient) Generate(
 		Prompt:  request.Prompt,
 		Stream:  false,
 		Options: request.Options,
+		Format:  request.Format,
 	}
 
 	body, err := json.Marshal(payload)
