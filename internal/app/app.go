@@ -10,11 +10,11 @@ import (
 )
 
 func Name() string {
-	return "Prompt and Structed output Engineering platform"
+	return "Prompt and Structured output Engineering platform"
 }
 
 func Version() string {
-	return "1.7.0"
+	return "1.8.0"
 }
 
 func Run() {

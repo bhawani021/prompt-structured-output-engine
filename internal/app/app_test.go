@@ -10,7 +10,7 @@ import (
 
 func TestName(t *testing.T) {
 
-	expected := "Prompt and Structed output Engineering platform"
+	expected := "Prompt and Structured output Engineering platform"
 
 	if Name() != expected {
 		t.Errorf("expected %q, got %q", expected, Name())
@@ -18,7 +18,7 @@ func TestName(t *testing.T) {
 }
 
 func TestVersion(t *testing.T) {
-	expected := "1.7.0"
+	expected := "1.8.0"
 
 	if Version() != expected {
 		t.Errorf("expected %q, got %q", expected, Version())

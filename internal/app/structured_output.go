@@ -73,13 +73,28 @@ func generateComplainResponse(
 		return "", err
 	}
 
+	return generateFormattedResponse(
+		ctx,
+		client,
+		renderedPrompt,
+		format,
+	)
+}
+
+func generateFormattedResponse(
+	ctx context.Context,
+	client llm.Client,
+	renderedPrompt string,
+	format any,
+) (string, error) {
+
 	request := llm.Request{
 		Prompt: renderedPrompt,
 		Format: format,
 		Options: llm.GenerationOptions{
 			Temperature: 0.2,
-			TopP:        0.9,
 			TopK:        40,
+			TopP:        0.9,
 			NumPredict:  150,
 		},
 	}
