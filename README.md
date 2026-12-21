@@ -2,27 +2,27 @@
 
 A native Golang implementation exploring prompt engineering,
 prompt templates, in-context learning, context engineering,
-prompt chaining, structured LLM outputs, output validation
-and prompt evaluation using Ollama.
+prompt chaining, structured LLM outputs, JSON Schema,
+output validation and prompt evaluation using Ollama.
 
 ## Business Problem
 
 Enterprise applications integrating Large Language Models
 require consistent, reusable and machine-readable responses.
 
-Unstructured model responses make downstream application
-integration difficult and can introduce unreliable processing.
+Unstructured and invalid model responses can cause
+downstream processing failures and incorrect business decisions.
 
 This project explores practical techniques for constructing,
-composing, orchestrating and processing LLM prompts and responses.
+composing, orchestrating and validating LLM responses.
 
 ## Project Information
 
 | Property              | Value              |
 |-----------------------|--------------------|
 | Project ID            | P017               |
-| Current milestone     | V1.6               |
-| Application version   | 1.6.0              |
+| Current milestone     | V1.7               |
+| Application version   | 1.7.0              |
 | Language              | Golang             |
 | IDE                   | GoLand             |
 | Dependency management | Go Modules         |
@@ -62,6 +62,14 @@ composing, orchestrating and processing LLM prompts and responses.
 - JSON serialization and deserialization
 - JSON-to-Go struct mapping
 - Type-safe LLM integration
+- JSON Schema
+- Schema-constrained generation
+- Required field validation
+- Data type validation
+- Enum validation
+- Unknown field validation
+- Cross-field business rule validation
+- Deterministic output guardrails
 - Reusable prompt components
 - Provider-independent LLM integration
 - Software architecture and design principles
@@ -76,6 +84,7 @@ composing, orchestrating and processing LLM prompts and responses.
 - Go net/http
 - Go encoding/json
 - Go text/template
+- JSON Schema
 - Go testing
 - Git
 
@@ -91,26 +100,32 @@ flowchart TD
     B --> F["Role, Instruction and Context Engineering"]
     B --> G["Prompt Chain Orchestrator"]
     B --> H["Structured Output Workflow"]
-    D --> I["Step 3: Template Engine"]
-    E --> I
-    F --> I
-    G --> I
-    H --> I
-    I --> J["Step 4: Rendered Prompt"]
-    C --> K["Step 5: LLM Client Interface"]
-    J --> K
-    K --> L["Step 6: OllamaClient"]
-    L --> M["Step 7: Go HTTP Client"]
-    M --> N["Step 8: Ollama - llama3.2:3b"]
-    N --> O["Step 9: Generated Response"]
-    O -->|" Intermediate chain stage "| G
-    O -->|" Structured mode "| P["Step 10: JSON Deserialization"]
-    O -->|" Text or final chain response "| R["Step 12: Display Result"]
-    P --> Q["Step 11: Go Domain Struct"]
-    Q --> R
-    style I fill: #e3f2fd, stroke: #1976d2, color: #000
-    style N fill: #fff3e0, stroke: #f57c00, color: #000
-    style Q fill: #e8f5e9, stroke: #388e3c, color: #000
+    B --> I["Schema Validation Workflow"]
+    D --> J["Step 3: Template Engine"]
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    I --> J
+    J --> K["Step 4: Rendered Prompt and Selected Format"]
+    C --> L["Step 5: LLM Client Interface"]
+    K --> L
+    L --> M["Step 6: OllamaClient"]
+    M --> N["Step 7: Go HTTP Client"]
+    N --> O["Step 8: Ollama - llama3.2:3b"]
+    O --> P["Step 9: Generated Response"]
+    P -->|" Intermediate chain stage "| G
+    P -->|" Structured mode "| Q["Step 10A: JSON Deserialization"]
+    P -->|" Validated mode "| R["Step 10B: Structure and Business Validation"]
+    P -->|" Text or final chain result "| T["Step 12: Display Result"]
+    Q --> S["Step 11: Go Domain Struct"]
+    R -->|Valid| S
+    R -->|Invalid| U["Return Error"]
+    S --> T
+    style J fill: #e3f2fd, stroke: #1976d2, color: #000
+    style O fill: #fff3e0, stroke: #f57c00, color: #000
+    style R fill: #e3f2fd, stroke: #1976d2, color: #000
+    style U fill: #ffebee, stroke: #d32f2f, color: #000
 ```
 
 ## V1.0 — Golang Project Foundation
@@ -156,8 +171,7 @@ Status: Completed and verified.
 - Few-shot prompting
 - In-context learning
 - Prompt strategy selection
-- Reusable instructions
-- Reusable labelled examples
+- Reusable instructions and labelled examples
 - Dynamic complaint injection
 - Consistent generation parameters
 - Sequential strategy execution
@@ -199,13 +213,30 @@ Status: Completed and verified.
 - Ollama JSON mode
 - Optional LLM output format parameter
 - Structured JSON prompt
-- JSON serialization
-- JSON deserialization
+- JSON serialization and deserialization
 - Typed Go domain struct
 - JSON-to-struct mapping
 - Malformed JSON handling
 - JSON field type error handling
 - Backward-compatible LLM requests
+- Independent unit tests
+
+Status: Completed and verified.
+
+## V1.7 — JSON Schema and Go Struct Validation
+
+- JSON Schema definition
+- Schema-constrained generation
+- Dynamic format parameter using Go any
+- Raw JSON Schema serialization
+- Required field validation
+- Unknown field validation
+- Data type validation
+- Enum validation
+- Cross-field business validation
+- Deterministic output guardrails
+- Shared generation logic
+- Backward-compatible JSON mode
 - Independent unit tests
 
 Status: Implementation provided; verification pending.
@@ -219,8 +250,8 @@ Status: Implementation provided; verification pending.
 | Top-P       |   0.9 | Restricts sampling using cumulative probability  |
 | Num Predict |   150 | Maximum generated tokens                         |
 
-Prompting strategies and chain stages use identical
-generation parameters for consistent experimentation.
+Prompting strategies use identical generation
+parameters for consistent experimentation.
 
 ## Business Use Case
 
@@ -234,30 +265,31 @@ summarization, classification and department recommendation.
 | PAYMENTS | Payment and transfer issues | Payments Operations |
 | SERVICE  | Customer service issues     | Customer Service    |
 
-The application displays model-generated results
-for educational purposes.
+The application validates generated category and
+department values against predefined business rules.
 
 The application does not perform actual complaint routing,
 execute financial transactions or access customer accounts.
 
 ## Prompt Engineering Techniques
 
-| Technique          | Description                             |
-|--------------------|-----------------------------------------|
-| Zero-Shot          | Task instructions without examples      |
-| One-Shot           | One labelled example                    |
-| Few-Shot           | Multiple labelled examples              |
-| Role-Based         | Assigns a domain-specific role          |
-| Instruction-Based  | Defines explicit rules and constraints  |
-| Context-Based      | Provides contextual information         |
-| Combined           | Combines role, instructions and context |
-| Prompt Composition | Combines reusable prompt components     |
-| Prompt Chaining    | Connects sequential LLM tasks           |
-| Structured Output  | Requests machine-readable responses     |
+| Technique                 | Description                             |
+|---------------------------|-----------------------------------------|
+| Zero-Shot                 | Task instructions without examples      |
+| One-Shot                  | One labelled example                    |
+| Few-Shot                  | Multiple labelled examples              |
+| Role-Based                | Assigns a domain-specific role          |
+| Instruction-Based         | Defines explicit rules                  |
+| Context-Based             | Provides contextual information         |
+| Combined                  | Combines role, instructions and context |
+| Prompt Composition        | Combines reusable prompt components     |
+| Prompt Chaining           | Connects sequential LLM tasks           |
+| Structured Output         | Requests machine-readable responses     |
+| Schema-Constrained Output | Constrains generation using JSON Schema |
 
 ### Zero-Shot Prompting
 
-Provides instructions without labelled examples.
+Provides task instructions without labelled examples.
 
 ```text
 Classify the customer complaint.
@@ -371,7 +403,7 @@ identity and constraints.
 A user prompt provides the task or request.
 
 The current implementation combines these components
-within a single prompt rather than using separate
+within a single prompt rather than separate
 API-level system and user messages.
 
 ### Prompt Composition
@@ -421,11 +453,11 @@ flowchart TD
 Intermediate model responses are passed explicitly
 between independent LLM requests.
 
-| Stage          | Input                | Output                 |
-|----------------|----------------------|------------------------|
-| Summarization  | Original complaint   | Summary                |
-| Classification | Summary              | Category               |
-| Routing        | Summary and category | Recommended department |
+| Stage          | Input                | Output     |
+|----------------|----------------------|------------|
+| Summarization  | Original complaint   | Summary    |
+| Classification | Summary              | Category   |
+| Routing        | Summary and category | Department |
 
 ### Architecture and Execution Patterns
 
@@ -437,6 +469,9 @@ between independent LLM requests.
 | Chain length     | Three LLM calls                 |
 | Failure handling | Stop on first error             |
 | Autonomous agent | Not implemented                 |
+
+The application determines the sequence of LLM calls.
+The model does not dynamically select the next task.
 
 ## Structured Output
 
@@ -461,8 +496,7 @@ and should be routed to Fraud Operations.
 
 ### Ollama JSON Mode
 
-JSON generation is enabled using the format
-parameter in the Ollama request.
+JSON generation is enabled using the format parameter.
 
 ```json
 {
@@ -473,28 +507,27 @@ parameter in the Ollama request.
 }
 ```
 
-JSON mode constrains output syntax but does not
-guarantee business correctness, required fields
-or allowed category values.
+JSON mode constrains syntax but does not guarantee
+required fields or correct business values.
 
 ### JSON Serialization
 
 Go request structs are converted into JSON
-before transmission to the Ollama API.
+before transmission to Ollama.
 
 ```go
-Format string `json:"format,omitempty"`
+Format any `json:"format,omitempty"`
 ```
 
-The omitempty option excludes the format field
-when its value is empty.
+An unset format is omitted from existing text
+generation requests.
 
-This preserves compatibility with existing text
-generation workflows.
+The format supports a JSON mode string or a
+JSON Schema object.
 
 ### JSON Deserialization
 
-Generated JSON text is converted into a typed Go struct.
+Generated JSON is converted into a Go struct.
 
 ```go
 type ComplaintResult struct {
@@ -507,31 +540,7 @@ Department string `json:"department"`
 json.Unmarshal([]byte(text), &result)
 ```
 
-### Structured Output Execution Flow
-
-```mermaid
-flowchart TD
-
-    A["Step 1: Customer Complaint"]
-    A --> B["Step 2: Structured Prompt"]
-    B --> C["Step 3: LLM Request with JSON Format"]
-    C --> D["Step 4: Ollama JSON Mode"]
-    D --> E["Step 5: Generated JSON Text"]
-    E --> F["Step 6: json.Unmarshal"]
-    F --> G{"Step 7: Parsing Successful?"}
-
-    G -->|Yes| H["Step 8: ComplaintResult Struct"]
-    G -->|No| I["Return Parsing Error"]
-
-    H --> J["Step 9: Display Result"]
-
-    style H fill:#e8f5e9,stroke:#388e3c,color:#000
-    style I fill:#ffebee,stroke:#d32f2f,color:#000
-```
-
 ### Two-Level JSON Processing
-
-The integration processes two JSON layers.
 
 | Layer      | Purpose                            |
 |------------|------------------------------------|
@@ -547,15 +556,170 @@ flowchart TD
     D --> E["Step 5: Go Domain Struct"]
 ```
 
-### JSON Mode and JSON Schema
+## JSON Schema
 
-JSON mode constrains output to JSON syntax.
+JSON Schema describes the expected structure,
+properties, data types and constraints of JSON data.
 
-JSON Schema additionally defines expected fields,
-data types and structural constraints.
+The project defines the following schema.
 
-Schema enforcement and business validation are not
-implemented in the current milestone.
+```json
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "BILLING",
+        "FRAUD",
+        "PAYMENTS",
+        "SERVICE"
+      ]
+    },
+    "department": {
+      "type": "string",
+      "enum": [
+        "Billing Operations",
+        "Fraud Operations",
+        "Payments Operations",
+        "Customer Service"
+      ]
+    }
+  },
+  "required": [
+    "category",
+    "department"
+  ],
+  "additionalProperties": false
+}
+```
+
+### JSON Schema Properties
+
+| Property             | Purpose                       |
+|----------------------|-------------------------------|
+| type                 | Defines expected data type    |
+| properties           | Defines supported JSON fields |
+| enum                 | Restricts allowed values      |
+| required             | Defines mandatory properties  |
+| additionalProperties | Controls extra fields         |
+
+### Schema-Constrained Generation
+
+The schema is passed to Ollama through the
+format parameter.
+
+```go
+Format: json.RawMessage(structured.ComplaintSchema)
+```
+
+RawMessage ensures that the schema is serialized
+as a JSON object rather than an escaped string.
+
+### JSON Mode vs. JSON Schema
+
+| Property             | JSON Mode            | JSON Schema                      |
+|----------------------|----------------------|----------------------------------|
+| Output format        | JSON                 | JSON with structural constraints |
+| Required fields      | Not enforced by mode | Defined by schema                |
+| Data types           | Unrestricted by mode | Defined by schema                |
+| Enum values          | Unrestricted by mode | Defined by schema                |
+| Extra fields         | Unrestricted by mode | Configurable                     |
+| Business correctness | Not guaranteed       | Not guaranteed                   |
+
+## Output Validation
+
+The application implements three validation levels.
+
+| Level                | Responsibility                                 |
+|----------------------|------------------------------------------------|
+| Syntax validation    | Validate JSON syntax                           |
+| Structure validation | Validate expected fields and compatible types  |
+| Business validation  | Validate category and department relationships |
+
+The schema is used during generation.
+
+Post-generation checks are implemented using native
+Go code rather than a general-purpose JSON Schema
+validation library.
+
+### Required and Unknown Field Validation
+
+The generated object must contain exactly the two
+expected properties: category and department.
+
+```go
+if len(fields) != 2 ||
+fields["category"] == nil ||
+fields["department"] == nil {
+
+return ComplaintResult{}, fmt.Errorf(
+"expected category and department fields only",
+)
+}
+```
+
+### Enum Validation
+
+The category is checked against the supported
+business category mapping.
+
+```go
+expectedDepartment, exists := departments[result.Category]
+
+if !exists {
+return fmt.Errorf(
+"invalid category: %s",
+result.Category,
+)
+}
+```
+
+### Cross-Field Business Validation
+
+The department must match the complaint category.
+
+```go
+if result.Department != expectedDepartment {
+return fmt.Errorf(
+"expected department: %s",
+expectedDepartment,
+)
+}
+```
+
+### Validation Flow
+
+```mermaid
+flowchart TD
+    A["Step 1: Generated JSON"]
+    A --> B{"Step 2: Valid JSON Object?"}
+    B -->|No| G["Return Error"]
+    B -->|Yes| C{"Step 3: Expected Fields?"}
+    C -->|No| G
+    C -->|Yes| D{"Step 4: Compatible Field Types?"}
+    D -->|No| G
+    D -->|Yes| E{"Step 5: Valid Category?"}
+    E -->|No| G
+    E -->|Yes| F{"Step 6: Correct Department?"}
+    F -->|No| G
+    F -->|Yes| H["Step 7: Accept Result"]
+    style G fill: #ffebee, stroke: #d32f2f, color: #000
+    style H fill: #e8f5e9, stroke: #388e3c, color: #000
+```
+
+## Output Guardrails
+
+The project implements multiple output protection layers.
+
+| Guardrail                 | Implementation                                |
+|---------------------------|-----------------------------------------------|
+| Generation-time guardrail | JSON Schema supplied to Ollama                |
+| Structure guardrail       | Go JSON decoding and expected-field checks    |
+| Business guardrail        | Deterministic category and department mapping |
+
+These guardrails validate output structure and business
+consistency but do not guarantee semantic correctness.
 
 ## UML Class Diagram
 
@@ -603,12 +767,18 @@ classDiagram
         +ExecutePromptChain(ctx, client, complaint) ChainResult, error
         +RunStructuredOutput(ctx, client) error
         +GenerateComplaintResult(ctx, client, complaint) ComplaintResult, error
+        +RunValidatedOutput(ctx, client) error
+        +GenerateValidatedComplaintResult(ctx, client, complaint) ComplaintResult, error
     }
 
     class ChainResult {
         +Summary string
         +Category string
         +RoutingTeam string
+    }
+
+    class ComplaintSchema {
+        +ComplaintSchema string
     }
 
     class ComplaintResult {
@@ -618,6 +788,11 @@ classDiagram
 
     class StructuredParser {
         +ParseComplaintResult(text) ComplaintResult, error
+    }
+
+    class ComplaintValidator {
+        +ParseValidatedComplaintResult(text) ComplaintResult, error
+        +ValidateComplaintResult(result) error
     }
 
     class Client {
@@ -635,7 +810,7 @@ classDiagram
     class Request {
         +Prompt string
         +Options GenerationOptions
-        +Format string
+        +Format any
     }
 
     class Response {
@@ -649,7 +824,10 @@ classDiagram
     Application ..> TemplateEngine
     Application ..> ChainResult
     Application ..> StructuredParser
-    Application ..> ComplaintResult
+    Application ..> ComplaintValidator
+    Application ..> ComplaintSchema
+    ComplaintValidator ..> StructuredParser
+    ComplaintValidator ..> ComplaintResult
     StructuredParser ..> ComplaintResult
     PromptStrategyModule ..> Strategy
     PromptStrategyModule ..> TemplateEngine
@@ -669,18 +847,26 @@ sequenceDiagram
     participant T as TemplateEngine
     participant C as OllamaClient
     participant O as Ollama
-    participant P as StructuredParser
-    U ->> A: Step 1: Run --structured
+    participant V as ComplaintValidator
+    U ->> A: Step 1: Run --validated
     A ->> T: Step 2: Render structured prompt
     T -->> A: Step 3: Rendered prompt
-    A ->> C: Step 4: Generate with Format=json
-    C ->> O: Step 5: HTTP POST /api/generate
-    O -->> C: Step 6: API response
-    C -->> A: Step 7: Generated JSON text
-    A ->> P: Step 8: ParseComplaintResult
-    P ->> P: Step 9: json.Unmarshal
-    P -->> A: Step 10: ComplaintResult struct
-    A -->> U: Step 11: Display result
+    A ->> C: Step 4: Generate with JSON Schema
+    C ->> O: Step 5: HTTP request
+    O -->> C: Step 6: Generated response
+    C -->> A: Step 7: JSON text
+    A ->> V: Step 8: ParseValidatedComplaintResult
+    V ->> V: Step 9: Validate expected fields
+    V ->> V: Step 10: Deserialize struct
+    V ->> V: Step 11: Validate business rules
+
+    alt Valid output
+        V -->> A: Step 12: Validated result
+        A -->> U: Step 13: Display result
+    else Invalid output
+        V -->> A: Step 12: Validation error
+        A -->> U: Step 13: Display error
+    end
 ```
 
 ## Project Structure
@@ -702,12 +888,15 @@ prompt-structured-output-engine/
     │   ├── prompt_chain.go
     │   ├── prompt_chain_test.go
     │   ├── structured_output.go
-    │   └── structured_output_test.go
+    │   ├── structured_output_test.go
+    │   ├── validated_output.go
+    │   └── validated_output_test.go
     ├── llm/
     │   ├── client.go
     │   ├── ollama.go
     │   ├── ollama_test.go
-    │   └── ollama_format_test.go
+    │   ├── ollama_format_test.go
+    │   └── ollama_schema_test.go
     ├── prompt/
     │   ├── template_engine.go
     │   ├── template_engine_test.go
@@ -721,38 +910,69 @@ prompt-structured-output-engine/
     │   └── structured.go
     └── structured/
         ├── complaint.go
-        └── complaint_test.go
+        ├── complaint_test.go
+        ├── schema.go
+        ├── validator.go
+        └── validator_test.go
 ```
 
 ## Design Patterns and Principles
 
-| Pattern or Principle   | Project Implementation                          | Benefit                  |
-|------------------------|-------------------------------------------------|--------------------------|
-| DTO                    | ComplaintResult, ChainResult, Request, Response | Structured data transfer |
-| Data Mapping           | JSON-to-Go struct conversion                    | Typed domain information |
-| Pipeline               | Sequential prompt chain                         | Task decomposition       |
-| Compositional Design   | Reusable prompt components                      | Flexible construction    |
-| Strategy Selection     | Runtime prompting modes                         | Behavior selection       |
-| Adapter                | OllamaClient                                    | Provider abstraction     |
-| Dependency Injection   | Client passed into application functions        | Loose coupling           |
-| Dependency Inversion   | Application depends on llm.Client               | Provider independence    |
-| Single Responsibility  | Dedicated structured parser                     | Focused responsibilities |
-| Separation of Concerns | app, llm, prompt and structured packages        | Maintainability          |
-| Encapsulation          | Private client fields and helpers               | Controlled access        |
-| DRY                    | Shared templates and generateChainStep          | Reduced duplication      |
-| Fail-Fast              | Stop on inference or parsing errors             | Avoid invalid processing |
-| KISS                   | Native Go libraries                             | Reduced complexity       |
-| Open/Closed Principle  | Provider abstraction                            | Extensibility            |
+| Pattern or Principle      | Project Implementation                          | Benefit                   |
+|---------------------------|-------------------------------------------------|---------------------------|
+| Validator Pattern Concept | Dedicated complaint validator                   | Reusable validation       |
+| Defense in Depth          | Generation and post-generation controls         | Layered protection        |
+| DTO                       | ComplaintResult, ChainResult, Request, Response | Structured data transfer  |
+| Data Mapping              | JSON-to-Go struct conversion                    | Typed domain data         |
+| Pipeline                  | Sequential prompt chain and validation          | Clear processing stages   |
+| Compositional Design      | Reusable prompt components                      | Flexible construction     |
+| Strategy Selection        | Runtime prompting modes                         | Behavior selection        |
+| Adapter                   | OllamaClient                                    | Provider abstraction      |
+| Dependency Injection      | Client passed into application functions        | Loose coupling            |
+| Dependency Inversion      | Application depends on llm.Client               | Provider independence     |
+| Single Responsibility     | Dedicated parser and validator                  | Focused responsibilities  |
+| Separation of Concerns    | app, llm, prompt and structured packages        | Maintainability           |
+| Encapsulation             | Private fields and helper functions             | Controlled access         |
+| DRY                       | Shared generation methods                       | Reduced duplication       |
+| Fail-Fast                 | Stop on inference or validation errors          | Reject invalid processing |
+| KISS                      | Native Go libraries                             | Reduced complexity        |
+| Open/Closed Principle     | Provider abstraction                            | Extensibility             |
+
+### Validator Pattern Concept
+
+Validation rules are maintained separately from
+LLM generation and application workflows.
+
+```go
+func ValidateComplaintResult(
+result ComplaintResult,
+) error
+```
+
+This improves testability, maintainability and reuse.
+
+### Defense in Depth
+
+Multiple independent protection layers reduce
+reliance on a single validation mechanism.
+
+```mermaid
+flowchart TD
+    A["Step 1: Schema-Constrained Generation"]
+    A --> B["Step 2: JSON Syntax Validation"]
+    B --> C["Step 3: Structure Validation"]
+    C --> D["Step 4: Business Validation"]
+    D --> E["Step 5: Validated Result"]
+```
 
 ### Data Transfer Object Pattern
 
-DTOs transfer structured information between
-application components.
+DTOs transfer structured data across application boundaries.
 
 ```go
 type ComplaintResult struct {
-    Category   string `json:"category"`
-    Department string `json:"department"`
+Category   string `json:"category"`
+Department string `json:"department"`
 }
 ```
 
@@ -760,9 +980,9 @@ ChainResult consolidates intermediate LLM outputs.
 
 ```go
 type ChainResult struct {
-    Summary     string
-    Category    string
-    RoutingTeam string
+Summary     string
+Category    string
+RoutingTeam string
 }
 ```
 
@@ -771,8 +991,7 @@ the LLM integration boundary.
 
 ### Data Mapping
 
-Generated JSON is mapped to typed Go structs
-using the standard encoding/json package.
+Generated JSON is mapped to typed Go structs.
 
 ```go
 json.Unmarshal([]byte(text), &result)
@@ -790,29 +1009,24 @@ flowchart LR
     A["Step 1: Complaint"]
     B["Step 2: Summarization"]
     C["Step 3: Classification"]
-    D["Step 4: Routing Recommendation"]
-
+    D["Step 4: Routing"]
     A --> B --> C --> D
 ```
 
-Intermediate outputs are passed explicitly
-to subsequent stages.
+The structured-output workflow also uses a sequential
+generation, parsing and validation pipeline.
 
 ### Compositional Design
 
-Complex prompts are constructed using smaller
-reusable components.
+Complex prompts are constructed from reusable components.
 
 ```go
 const StructuredComplaintTemplate = roleComponent +
-    instructionComponent + `
+instructionComponent + `
 
 Classify the customer complaint and return JSON.
 `
 ```
-
-Benefits include reuse, maintainability and
-reduced duplication.
 
 This demonstrates composition as a design principle,
 not the GoF Composite structural design pattern.
@@ -824,19 +1038,19 @@ Different prompting behaviors are selected at runtime.
 ```go
 switch mode {
 case RoleBased:
-    templateText += roleComponent
+templateText += roleComponent
 case InstructionBased:
-    templateText += instructionComponent
+templateText += instructionComponent
 case ContextBased:
-    templateText += contextComponent
+templateText += contextComponent
 case Combined:
-    templateText += roleComponent
-    templateText += instructionComponent
-    templateText += contextComponent
+templateText += roleComponent
+templateText += instructionComponent
+templateText += contextComponent
 }
 ```
 
-The project uses simple conditional strategy selection
+The project uses conditional strategy selection
 rather than a full polymorphic GoF Strategy Pattern.
 
 ### Adapter Pattern
@@ -846,10 +1060,10 @@ provider-independent interface.
 
 ```go
 type Client interface {
-    Generate(
-        ctx context.Context,
-        request Request,
-    ) (Response, error)
+Generate(
+ctx context.Context,
+request Request,
+) (Response, error)
 }
 ```
 
@@ -861,10 +1075,10 @@ inside the Ollama client.
 The LLM client is supplied externally.
 
 ```go
-func GenerateComplaintResult(
-    ctx context.Context,
-    client llm.Client,
-    complaint string,
+func GenerateValidatedComplaintResult(
+ctx context.Context,
+client llm.Client,
+complaint string,
 ) (structured.ComplaintResult, error)
 ```
 
@@ -884,7 +1098,7 @@ classDiagram
     class OllamaClient
     class MockClient
 
-    Application ..> Client : depends on
+    Application ..> Client: depends on
     Client <|.. OllamaClient
     Client <|.. MockClient
 ```
@@ -893,24 +1107,26 @@ classDiagram
 
 Each component has a focused responsibility.
 
-- Application: Coordinates workflows.
+- Application: Coordinates use cases.
 - TemplateEngine: Renders templates.
 - BuildPrompt: Constructs shot-based prompts.
 - BuildEngineeredPrompt: Constructs engineered prompts.
-- ExecutePromptChain: Orchestrates sequential LLM stages.
+- ExecutePromptChain: Orchestrates sequential stages.
 - generateChainStep: Executes one chain stage.
-- GenerateComplaintResult: Orchestrates structured generation.
-- ParseComplaintResult: Deserializes generated JSON.
+- generateComplaintResponse: Generates complaint responses.
+- ParseComplaintResult: Deserializes JSON.
+- ParseValidatedComplaintResult: Validates structure.
+- ValidateComplaintResult: Enforces business rules.
 - OllamaClient: Communicates with Ollama.
 
 ### Separation of Concerns
 
 The application separates responsibilities into packages.
 
-- app: Application workflows and orchestration.
+- app: Workflow orchestration.
 - llm: LLM integration and data models.
 - prompt: Prompt construction and rendering.
-- structured: Structured response parsing and domain objects.
+- structured: Domain objects, schema, parsing and validation.
 
 ### Encapsulation
 
@@ -924,15 +1140,15 @@ httpClient *http.Client
 }
 ```
 
-Internal execution helpers are also unexported.
+Shared execution helper functions are also unexported.
 
 ### DRY — Don't Repeat Yourself
 
-Shared instructions, role components and prompt execution
-logic are defined once and reused across workflows.
+Shared prompt templates and generation logic
+are defined once and reused.
 
-The existing TemplateEngine and OllamaClient support
-both unstructured and structured generation.
+JSON mode and schema-constrained mode use the same
+generateComplaintResponse function.
 
 ### Fail-Fast Principle
 
@@ -940,32 +1156,33 @@ Invalid responses return an error immediately.
 
 ```go
 if err != nil {
-    return ComplaintResult{}, err
+return ComplaintResult{}, err
 }
 ```
 
-A failed response is not processed further.
+Invalid output is not processed further.
 
 ### KISS — Keep It Simple
 
 The project uses native Go libraries, small functions
-and minimal abstractions.
+and direct validation logic.
 
-JSON mode and JSON deserialization are implemented
-without external dependencies.
+No additional JSON Schema validation framework
+is required for the current proof of concept.
 
 ### Open/Closed Principle
 
 Additional LLM providers can implement the Client
 interface without modifying application workflows.
 
-The Format field extends request behavior without
-changing the existing Generate method signature.
+The Format field supports additional output formats
+without changing the Generate method signature.
 
 Individual providers must support the requested format.
 
-The current prompting modes and fixed chain stages
-still require modification when their behavior changes.
+The current prompting modes, fixed chain stages and
+business validation rules still require code changes
+when their behavior changes.
 
 ## Prerequisites
 
@@ -989,7 +1206,7 @@ ollama pull llama3.2:3b
 ollama list
 ```
 
-Start Ollama if it is not already running.
+Start Ollama if not already running.
 
 ```bash
 ollama serve
@@ -1066,13 +1283,9 @@ Response: BILLING
 go run . --chain
 ```
 
-Illustrative response:
+Illustrative result:
 
 ```text
-Original Complaint: I noticed that someone used
-my credit card yesterday without my permission.
-Please investigate this transaction.
-
 Summary: Customer reported an unauthorized
 credit card transaction.
 
@@ -1096,12 +1309,25 @@ Illustrative generated JSON:
 }
 ```
 
-Application output:
+## Run Validated Output Demo
+
+```bash
+go run . --validated
+```
+
+Illustrative successful result:
 
 ```text
 Complaint: Someone used my credit card without permission.
 Category: FRAUD
 Department: Fraud Operations
+Validation: PASSED
+```
+
+Illustrative validation error:
+
+```text
+expected department: Fraud Operations
 ```
 
 Actual model responses may vary.
@@ -1112,7 +1338,7 @@ Actual model responses may vary.
 go test ./... -v
 ```
 
-Expected total: 40 unit tests.
+Expected total: 51 unit tests.
 
 Unit tests do not require a running Ollama instance.
 
@@ -1136,15 +1362,18 @@ go build ./...
 
 ## Limitations
 
-- Intermediate LLM errors can affect subsequent chain stages.
-- Sequential LLM calls increase latency and token usage.
-- JSON mode does not guarantee business correctness.
-- Missing fields and unexpected fields are not strictly validated.
-- JSON null values are not explicitly rejected.
-- JSON Schema validation is not implemented.
-- Automatic retries are not implemented.
+- Sequential LLM requests increase latency and token usage.
+- Incorrect intermediate responses can affect subsequent stages.
+- JSON Schema does not guarantee semantic correctness.
+- Post-generation validation implements project-specific checks,
+  not a general-purpose JSON Schema validator.
+- Duplicate JSON property names are not explicitly rejected.
+- Schema constraints and Go business rules must be maintained
+  consistently when supported categories change.
+- Automatic output repair and retries are not implemented.
+- Prompt injection protection is not implemented.
 - Routing is an informational recommendation only.
-- No autonomous agent execution is implemented.
+- Autonomous agent execution is not implemented.
 
 ## Project Roadmap
 
@@ -1156,8 +1385,8 @@ go build ./...
 | V1.3    | Zero-Shot, One-Shot and Few-Shot Prompting  | Completed   |
 | V1.4    | Role, Instruction and Context Engineering   | Completed   |
 | V1.5    | Prompt Composition and Chaining             | Completed   |
-| V1.6    | Structured JSON Output                      | In Progress |
-| V1.7    | Schema and Go Struct Validation             | Pending     |
+| V1.6    | Structured JSON Output                      | Completed   |
+| V1.7    | JSON Schema and Go Struct Validation        | In Progress |
 | V1.8    | Output Repair and Retry                     | Pending     |
 | V1.9    | Prompt Registry and Versioning              | Pending     |
 | V1.10   | Prompt Security and Guardrails              | Pending     |
@@ -1167,6 +1396,8 @@ go build ./...
 ## References
 
 - [Ollama Generate API](https://docs.ollama.com/api/generate)
+- [JSON Schema](https://json-schema.org/)
+- [Go encoding/json](https://pkg.go.dev/encoding/json)
 
 ## Disclaimer
 

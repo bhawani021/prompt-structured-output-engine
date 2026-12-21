@@ -12,7 +12,7 @@ type GenerationOptions struct {
 type Request struct {
 	Prompt  string
 	Options GenerationOptions
-	Format  string
+	Format  any
 }
 
 type Response struct {

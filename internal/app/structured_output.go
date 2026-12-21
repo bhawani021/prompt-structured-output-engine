@@ -38,6 +38,28 @@ func GenerateComplaintResult(
 	complaint string,
 ) (structured.ComplaintResult, error) {
 
+	response, err := generateComplainResponse(
+		ctx,
+		client,
+		complaint,
+		"json",
+	)
+
+	if err != nil {
+		return structured.ComplaintResult{}, err
+	}
+
+	return structured.ParseValidatedComplaintResult(response)
+
+}
+
+func generateComplainResponse(
+	ctx context.Context,
+	client llm.Client,
+	complaint string,
+	format any,
+) (string, error) {
+
 	engine := prompt.NewTemplateEngine()
 
 	renderedPrompt, err := engine.Render(
@@ -48,27 +70,25 @@ func GenerateComplaintResult(
 	)
 
 	if err != nil {
-		return structured.ComplaintResult{}, err
+		return "", err
 	}
 
 	request := llm.Request{
 		Prompt: renderedPrompt,
-		Format: "json",
+		Format: format,
 		Options: llm.GenerationOptions{
 			Temperature: 0.2,
-			TopK:        40,
 			TopP:        0.9,
+			TopK:        40,
 			NumPredict:  150,
 		},
 	}
 
 	response, err := client.Generate(ctx, request)
+
 	if err != nil {
-		return structured.ComplaintResult{}, err
+		return "", err
 	}
 
-	return structured.ParseComplaintResult(
-		response.Text,
-	)
-
+	return response.Text, nil
 }

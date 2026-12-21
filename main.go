@@ -57,6 +57,13 @@ func main() {
 			log.Fatal(err)
 		}
 
+	case "--validated":
+
+		err := app.RunValidateOutput(ctx, client)
+		if err != nil {
+			log.Fatal(err)
+		}
+
 	default:
 		log.Fatal("Unknow execution mode")
 

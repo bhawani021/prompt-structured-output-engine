@@ -21,7 +21,7 @@ type ollamaRequest struct {
 	Prompt  string            `json:"prompt"`
 	Stream  bool              `json:"stream"`
 	Options GenerationOptions `json:"options"`
-	Format  string            `json:"format,omitempty"`
+	Format  any               `json:"format,omitempty"`
 }
 
 type ollamaResponse struct {
