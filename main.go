@@ -71,6 +71,13 @@ func main() {
 			log.Fatal(err)
 		}
 
+	case "--registry":
+		err := app.RunPromptRegistry(ctx, client)
+
+		if err != nil {
+			log.Fatal(err)
+		}
+
 	default:
 		log.Fatal("Unknow execution mode")
 
